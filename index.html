@@ -193,13 +193,13 @@ input:focus{outline:2px solid var(--gold);}
   background:var(--navy3); border:1.5px solid var(--line); border-radius:12px;
   padding:12px 6px; text-align:center;
 }
-.face-circle{
+.face-photo{
   width:64px; height:64px; border-radius:50%; margin:0 auto 8px auto;
-  display:flex; align-items:center; justify-content:center;
-  font-size:26px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4);
+  display:block; object-fit:cover;
 }
 .face-card .nm{font-size:15px; font-weight:700;}
-.face-big{width:96px; height:96px; font-size:38px;}
+.face-photo-big{width:112px; height:112px; margin:0 auto;}
+.app-footer{text-align:center; color:var(--muted); font-size:13px; padding:18px 0 26px 0;}
 .opt-btn{
   display:block; width:100%; text-align:left; background:var(--navy3);
   border:1.5px solid var(--line); color:var(--ink); border-radius:10px;
@@ -227,7 +227,7 @@ input:focus{outline:2px solid var(--gold);}
 .res-cell.img{width:52px; height:52px; font-size:30px;}
 .res-cell.card{padding:3px; background:var(--navy3);}
 .res-cell.face{flex-direction:column; gap:4px; min-width:88px; padding:8px 6px; font-size:14px; font-weight:700;}
-.res-cell.face .face-circle{width:44px; height:44px; font-size:18px; margin:0;}
+.res-cell.face .face-photo{width:44px; height:44px; margin:0;}
 .res-cell.ok{background:rgba(88,179,104,.22); border-color:var(--green); color:#9adfa9;}
 .res-cell.ko{background:rgba(224,82,82,.20); border-color:var(--red); color:#f2a0a0;}
 .res-cell.empty{border-style:dashed; background:transparent; color:var(--muted);}
@@ -677,6 +677,7 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
     <p>Allenamente funziona tutta sul tuo telefono: allenamenti, punteggi, progressi e modifiche allo schedario restano salvati qui, in locale. Niente account, niente internet dopo la prima apertura, niente dati che escono dal telefono.</p>
   </div>
 </section>
+<footer class="app-footer">Allenamente — versione 1.3</footer>
 </main>
 
 <nav>
@@ -695,6 +696,34 @@ var CONVERSIONE = {"name":"Conversione fonetica di Pietro","note":"Sistema maggi
 
 var PAROLE = ["casa","cane","sole","luna","libro","tavolo","sedia","porta","finestra","albero","fiore","mare","monte","fiume","lago","ponte","strada","auto","treno","aereo","nave","bicicletta","moto","palla","gatto","topo","lupo","orso","leone","aquila","pesce","uccello","farfalla","ape","ragno","serpente","cavallo","mucca","pecora","maiale","gallina","anatra","rana","lumaca","formica","rosa","tulipano","girasole","quercia","pino","mela","pera","banana","arancia","limone","uva","fragola","ciliegia","pesca","pane","latte","formaggio","pasta","pizza","riso","patata","carota","cipolla","pomodoro","insalata","zuppa","torta","gelato","cioccolato","caffè","tè","birra","vino","acqua","succo","sale","pepe","zucchero","miele","olio","burro","uovo","prosciutto","salame","pollo","manzo","scarpa","maglia","giacca","cappello","guanto","occhiali","orologio","anello","collana","borsa","zaino","valigia","chiave","lucchetto","candela","lampada","specchio","letto","cuscino","coperta","divano","tappeto","tenda","doccia","sapone","asciugamano","spazzolino","dentifricio","shampoo","telefono","computer","tastiera","mouse","schermo","stampante","radio","televisione","chitarra","piano","violino","tamburo","tromba","flauto","pallone","racchetta","rete","canoa","vela","ancora","isola","spiaggia","deserto","foresta","giardino","parco","piazza","chiesa","scuola","ospedale","banca","mercato","negozio","ristorante","albergo","teatro","cinema","museo","biblioteca","stazione","aeroporto","porto","torre","castello","grotta","vulcano","ghiaccio","neve","pioggia","tuono","fulmine","arcobaleno","stella","pianeta","cometa","razzo","satellite","astronauta","medico","maestro","cuoco","pittore","cantante","attore","poeta","soldato","contadino","pescatore","muratore","elettricista","giardiniere","postino","vigile","avvocato","ingegnere","pilota","marinaio","bambino","nonno","zio","cugino","amico","vicino","sposa","re","regina","principe","cavaliere","strega","mago","drago","gigante","fantasma","angelo","diavolo","tesoro","corona","spada","scudo","freccia","arco","corda","catena","scala","fune","martello","chiodo","vite","sega","trapano","forbici","ago","filo","bottone","cerniera","nastro","carta","penna","matita","quaderno","diario","lettera","francobollo","giornale","rivista","fumetto","fiaba","poesia","canzone","danza","gioco","puzzle","dado","scacchi","domino","aquilone","palloncino","lanterna","torcia","ombrello","ventaglio","pettine","rasoio","profumo","crema","armadio","cassetto","mensola","lavandino","forno","frigorifero","lavatrice","aspirapolvere","scopa","secchio","spugna","detersivo","tovaglia","piatto","bicchiere","tazza","cucchiaio","forchetta","coltello","pentola","padella","teglia","vassoio","brocca","zuppiera","insalatiera","caffettiera","bollitore","tostapane","frullatore","bilancia","termometro","calendario","sveglia","cellulare","caricatore","auricolari","cassa","microfono","webcam","router","cavo","batteria","pila","presa","interruttore","fusibile","cacciavite","pinza","metro","livella","vernice","pennello","rullo","cemento","mattoni","legno","vetro","plastica","ferro","acciaio","rame","oro","argento","diamante","rubino","smeraldo","perla","corallo","ambra","seta","cotone","lana","lino","velluto","pelle","gomma","cartone","inchiostro","colla","graffetta","puntina","elastico","spago","lenzuolo","federa","trapunta","accappatoio","pigiama","calzini","mutande","cintura","cravatta","sciarpa","cappotto","impermeabile","stivale","sandalo","ciabatta","pantofole","tuta","felpa","camicia","pantaloni","gonna","vestito","abito","costume","uniforme","casco","maschera","pinne","boccaglio","salvagente","ombrellone","sdraio","bandana","foulard","orecchini","braccialetto","borsetta","portafoglio","portachiavi","agenda","biglietto","passaporto","patente","tessera","abbonamento","ricevuta","fattura","scontrino","moneta","banconota","bancomat","assegno","libretto","conto","mutuo","prestito","tasse","stipendio","pensione","regalo","sorpresa","auguri","festa","compleanno","matrimonio","battesimo","laurea","diploma","esame","voto","promozione","lezione","compiti","interrogazione","ricreazione","mensa","palestra","campo","piscina","stadio","arena","circo","zoo","acquario","giostra","altalena","scivolo","dondolo","panchina","fontana","statua","monumento","obelisco","colonna","cupola","campanile","tempio","altare","organo","coro","navata","cripta","sacrestia","chiostro","abbazia","convento","eremo","cappella","santuario","pellegrino","frate","suora","prete","vescovo","papa","cardinale","santo","martire","apostolo","profeta","sirena","ninfa","unicorno","pegaso","fenice","grifone","idra","minotauro","centauro","fauno","gnomo","fata","elfo","orco","troll","vampiro","zombie","mummia","scheletro","teschio","spettro","atleta","maratoneta","velocista","nuotatore","pallavolista","cestista","calciatore","portiere","attaccante","difensore","centrocampista","allenatore","arbitro","tifoso","tribuna","spalto","gradinata","sipario","palcoscenico","camerino","trucco","parrucco","scenografia","regia","copione","monologo","dialogo","strofa","ritornello","assolo","duetto","trio","quartetto","orchestra","banda","fanfara","solista","tenore","soprano","contralto","baritono","basso","falsetto","vibrato","plettro","bacchetta","leggio","spartito","pentagramma","nota","accordo","arpeggio","ritmo","tempo","battuta","pausa","silenzio","forte","crescendo","allegro","andante","adagio","largo","presto","vivace","moderato","lento","applauso","fischio","replica","concerto","recital","festival","rassegna","mostra","asta","galleria","collezione","collezionista","mercante","antiquario","restauratore","critico","curatore","direttore","mecenate","sponsor","finanziamento","contributo","premio","medaglia","trofeo","coppa","targa","attestato","certificato","dottorato","master","abilitazione","licenza","permesso","autorizzazione","visto","documento","estratto","copia","originale","fotocopia","scansione","stampa","bozza","minuta","verbale","atto","contratto","patto","intesa","convenzione","trattato","protocollo","decreto","legge","articolo","comma","allegato","appendice","postilla","commento","grammatica","sintassi","morfologia","fonetica","ortografia","lessico","vocabolario","dizionario","enciclopedia","atlante","mappa","cartina","pianta","planimetria","modello","prototipo","campione","esemplare","pezzo","frammento","reperto","manufatto","utensile","attrezzo","strumento","congegno","dispositivo","apparecchio","macchina","motore","ingranaggio","cinghia","puleggia","leva","manovella","pulsante","selettore","manopola","quadrante","lancetta","taratura","misurazione","sondaggio","analisi","prova","collaudo","verifica","controllo","ispezione","revisione","perizia","stima","valutazione","giudizio","verdetto","sentenza","arbitrato","mediazione","transazione","alleanza","coalizione","federazione","unione","lega","associazione","cooperativa","consorzio","fondazione","ente","istituto","agenzia","ufficio","sportello","filiale","sede","rappresentanza","ambasciata","consolato","missione","commissione","comitato","consiglio","giunta","assemblea","parlamento","senato","camera","congresso","governo","ministero","dipartimento","direzione","prefettura","questura","commissariato","caserma","distretto","presidio","guarnigione","reparto","brigata","reggimento","battaglione","compagnia","plotone","squadra","sentinella","vedetta","pattuglia","ronda","scorta","convoglio","carovana","processione","sfilata","parata","corteo","manifestazione","sciopero","marcia","cammino","esodo","migrazione","esilio","rimpatrio","asilo","rifugio","accoglienza","convivenza","integrazione","dottrina","dogma","credo","eresia","scisma","riforma","concilio","sinodo","conclave","conferenza","convegno","simposio","dibattito","seminario","laboratorio","stage","tirocinio","noviziato","ordinazione","consacrazione","incoronazione","elezione","nomina","sorteggio","estrazione","lotteria","tombola","bingo","roulette","poker","blackjack","baccarat","canasta","briscola","tressette","asso","fante","jolly","mazzo","seme","picche","cuori","quadri","fiori","mano","giro","turno","puntata","rilancio","bluff","chip","banco","croupier","mazziere","tallone","scarto","tris","full","colore","coppia","scommessa","quota","vincita","perdita","pareggio","raddoppio","strategia","tattica","mossa","apertura","difesa","attacco","pressing","fuorigioco","rigore","punizione","corner","rimessa","fallo","ammonizione","espulsione","squalifica","diffida","multa","penalità","sanzione","provvedimento","ordinanza","ingiunzione","precetto","esecuzione","pignoramento","sequestro","confisca","requisizione","esproprio","ipoteca","pegno","garanzia","cauzione","caparra","anticipo","acconto","saldo","rata","scadenza","morosità","insolvenza","fallimento","concordato","liquidazione","curatela","risanamento","fusione","acquisizione","holding","multinazionale","venture","influencer","giornalista","reporter","inviato","redattore","editore","stampatore","libraio","bibliotecario","archivista","archeologo","storico","filosofo","teologo","sociologo","psicologo","psichiatra","neurologo","cardiologo","oncologo","pediatra","ginecologo","oculista","dentista","ortopedico","dermatologo","allergologo","endocrinologo","nefrologo","urologo","geriatra","fisiatra","radiologo","anestesista","chirurgo","infermiere","ostetrica","fisioterapista","logopedista","dietista","nutrizionista","farmacista","veterinario","biologo","chimico","fisico","matematico","astronomo","geologo","meteorologo","oceanografo","botanico","zoologo","ecologo","antropologo","etnologo","paleontologo"];
 var NOMI = ["Marco","Luca","Anna","Giulia","Paolo","Sara","Matteo","Elena","Davide","Chiara","Simone","Laura","Andrea","Francesca","Giovanni","Martina","Alessandro","Valentina","Stefano","Roberta","Fabio","Silvia","Nicola","Alessia","Roberto","Federica","Giuseppe","Elisa","Antonio","Marta","Francesco","Ilaria","Daniele","Cristina","Riccardo","Paola","Emanuele","Serena","Lorenzo","Beatrice"];
+/* Volti veri (foto di persone inventate, generate): ogni faccia ha SEMPRE lo stesso nome.
+   Se la sessione chiede più di 24 volti, le facce si riusano con lo stesso nome. */
+var FACES = [
+  {img:"faces/faccia-01.jpg", nome:"Giulia"},
+  {img:"faces/faccia-02.jpg", nome:"Marco"},
+  {img:"faces/faccia-03.jpg", nome:"Elena"},
+  {img:"faces/faccia-04.jpg", nome:"Luca"},
+  {img:"faces/faccia-05.jpg", nome:"Sara"},
+  {img:"faces/faccia-06.jpg", nome:"Giuseppe"},
+  {img:"faces/faccia-07.jpg", nome:"Chiara"},
+  {img:"faces/faccia-08.jpg", nome:"Paolo"},
+  {img:"faces/faccia-09.jpg", nome:"Anna"},
+  {img:"faces/faccia-10.jpg", nome:"Davide"},
+  {img:"faces/faccia-11.jpg", nome:"Laura"},
+  {img:"faces/faccia-12.jpg", nome:"Matteo"},
+  {img:"faces/faccia-13.jpg", nome:"Francesca"},
+  {img:"faces/faccia-14.jpg", nome:"Giovanni"},
+  {img:"faces/faccia-15.jpg", nome:"Martina"},
+  {img:"faces/faccia-16.jpg", nome:"Simone"},
+  {img:"faces/faccia-17.jpg", nome:"Roberta"},
+  {img:"faces/faccia-18.jpg", nome:"Alessandro"},
+  {img:"faces/faccia-19.jpg", nome:"Valentina"},
+  {img:"faces/faccia-20.jpg", nome:"Stefano"},
+  {img:"faces/faccia-21.jpg", nome:"Silvia"},
+  {img:"faces/faccia-22.jpg", nome:"Alessia"},
+  {img:"faces/faccia-23.jpg", nome:"Roberto"},
+  {img:"faces/faccia-24.jpg", nome:"Federica"}
+];
 var EMOJI = ["🐶","🐱","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐔","🐧","🦄","🐝","🦋","🐢","🐙","🦀","🐬","🐳","🐊","🐍","🦖","🐘","🦒","🐎","🦌","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🍒","🍑","🥭","🍍","🥝","🍅","🥑","🥕","🌽","🌶️","🥔","🍞","🥐","🧀","🥚","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍫","☕","⚽","🏀","🎾","🏐","🎱","🎯","🎳","🎮","🎲","🧩","🎈","🎁","🚗","🚕","🚙","🚌","🚎","🏎️","🚓","🚑","🚒","🚐","🛻","🚚","🚛","🚜","🏍️","🛵","🚲","🛴","🚁","✈️","🚀","🛸","⛵","🚤","🛥️","⚓","🌈","☀️","🌙","⭐","🔥","💧","🌊","❄️","🌸","🌹","🌻","🌷","🍀","🌵","🌴","🎄","🎃","🎋","🎍","🎎","🎏","🎐","🎑","🧧","🎀","🎗️","🎟️","🎫","🎭","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🎷","🎺","🎸","🎻","📚","📖","✏️","🖊️","📏","✂️","🔑","🔒","🔨","🔧","🔩","⚙️","🧲","🔬","🔭","📡","💡","🔦","🕯️","🧯","🛢️","💰","💎","💍","👑","🎩","🎓","🧢","👓","🕶️","🥽","🥼","🦺","👔","👕","👖","🧣","🧤","🧥","🧦","👗","👙","👚","👛","👜","👝","🎒","👞","👟","🥾","🥿","👠","👡","🩴","👢","💄","💅","🧴","🧼","🧽","🪒","🧹","🧺","🧻","🚽","🚰","🚿","🛁","🛀","🧷","🪡","🧵","🪢","🪓","🔪","🗡️","⚔️","🛡️","🔫","🏹","🧨","💣","🔮","📿","🧿","💈","⚗️","🕳️","💊","💉","🩸","🧬","🦠","🧫","🧪","🌡️"];
 
 /* ================= AIUTI ================= */
@@ -1136,7 +1165,6 @@ $("par-check").addEventListener("click", parCheck);
 $("par-again").addEventListener("click", function(){ parSetup(); });
 
 /* ================= NOMI E VOLTI ================= */
-var FACE_COLORS=["#c0392b","#2471a3","#229954","#7d3c98","#b7950b","#d35400","#148f77","#2e4053"];
 var nomFaces=[], nomOrder=[], nomIdx=0, nomPunti=0, nomRisposte=[], nomCount=6;
 function nomSetup(){
   showStage("nom","setup");
@@ -1146,15 +1174,12 @@ function nomSetup(){
 function nomStart(){
   var time=selTime("nom-times","nom-time",60);
   nomCount=readQty("nom-qty",4);
-  var nomi=pickCycled(NOMI,nomCount);
-  var colors=shuffle(FACE_COLORS);
-  nomFaces=nomi.map(function(n,i){
-    return {nome:n, iniziali:n.slice(0,2).toUpperCase(), colore:colors[i % colors.length]};
-  });
+  /* Stessa faccia = sempre stesso nome; oltre 24 volti le facce si riusano. */
+  nomFaces=pickCycled(FACES,nomCount);
   var grid=$("nom-grid"); grid.innerHTML="";
   nomFaces.forEach(function(f){
     var c=el("div","face-card");
-    c.innerHTML='<div class="face-circle" style="background:'+f.colore+'">'+f.iniziali+'</div><div class="nm">'+f.nome+'</div>';
+    c.innerHTML='<img class="face-photo" src="'+f.img+'" alt="Volto di '+esc(f.nome)+'"><div class="nm">'+esc(f.nome)+'</div>';
     grid.appendChild(c);
   });
   showStage("nom","memo");
@@ -1171,8 +1196,21 @@ function nomRound(){
   var f=nomOrder[nomIdx];
   $("nom-progress").textContent="Volto "+(nomIdx+1)+" di "+nomCount;
   var face=$("nom-face");
-  face.innerHTML='<div class="face-circle face-big" style="background:'+f.colore+'">'+f.iniziali+'</div>';
-  var others=shuffle(NOMI.filter(function(n){ return n!==f.nome; })).slice(0,3);
+  face.innerHTML='<img class="face-photo face-photo-big" src="'+f.img+'" alt="Di chi è questo volto?">';
+  /* Le 3 alternative sono nomi degli ALTRI volti della stessa sessione:
+     così ogni opzione è un nome che ha davvero memorizzato. Se non bastano,
+     si completa con altri nomi italiani. */
+  var sessionNomi=[];
+  nomFaces.forEach(function(x){
+    if(x.nome!==f.nome && sessionNomi.indexOf(x.nome)===-1) sessionNomi.push(x.nome);
+  });
+  var others=shuffle(sessionNomi).slice(0,3);
+  if(others.length<3){
+    var extra=shuffle(NOMI.filter(function(n){
+      return n!==f.nome && others.indexOf(n)===-1 && sessionNomi.indexOf(n)===-1;
+    }));
+    others=others.concat(extra.slice(0,3-others.length));
+  }
   var opts=shuffle([f.nome].concat(others));
   var box=$("nom-options"); box.innerHTML="";
   opts.forEach(function(n){
@@ -1190,8 +1228,8 @@ function nomRound(){
 function nomResult(){
   $("nom-score").innerHTML=nomPunti+'<small> / '+nomCount+'</small>';
   var items=nomRisposte.map(function(r){
-    var circle='<div class="face-circle" style="background:'+r.faccia.colore+'">'+r.faccia.iniziali+'</div>';
-    return {top:circle+'<div>'+esc(r.faccia.nome)+'</div>', bottom:circle+'<div>'+esc(r.scelto)+'</div>', ok:r.ok};
+    var foto='<img class="face-photo" src="'+r.faccia.img+'" alt="">';
+    return {top:foto+'<div>'+esc(r.faccia.nome)+'</div>', bottom:foto+'<div>'+esc(r.scelto)+'</div>', ok:r.ok};
   });
   $("nom-diff").innerHTML=resGrid(items,"face");
   saveResult("nomi", nomPunti, nomCount);

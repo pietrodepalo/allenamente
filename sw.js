@@ -1,6 +1,30 @@
-/* Allenamente — service worker, cache allenamente-v5 */
-var CACHE = "allenamente-v5";
-var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+/* Allenamente — service worker, cache allenamente-v6 */
+var CACHE = "allenamente-v6";
+var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
+  "./faces/faccia-01.jpg",
+  "./faces/faccia-02.jpg",
+  "./faces/faccia-03.jpg",
+  "./faces/faccia-04.jpg",
+  "./faces/faccia-05.jpg",
+  "./faces/faccia-06.jpg",
+  "./faces/faccia-07.jpg",
+  "./faces/faccia-08.jpg",
+  "./faces/faccia-09.jpg",
+  "./faces/faccia-10.jpg",
+  "./faces/faccia-11.jpg",
+  "./faces/faccia-12.jpg",
+  "./faces/faccia-13.jpg",
+  "./faces/faccia-14.jpg",
+  "./faces/faccia-15.jpg",
+  "./faces/faccia-16.jpg",
+  "./faces/faccia-17.jpg",
+  "./faces/faccia-18.jpg",
+  "./faces/faccia-19.jpg",
+  "./faces/faccia-20.jpg",
+  "./faces/faccia-21.jpg",
+  "./faces/faccia-22.jpg",
+  "./faces/faccia-23.jpg",
+  "./faces/faccia-24.jpg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
