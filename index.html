@@ -288,6 +288,11 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
 .fc-grade.facile b{color:var(--gold2);}
 .fc-progress{font-size:15px; color:var(--gold2); font-weight:700; text-align:center; font-variant-numeric:tabular-nums;}
 .hidden{display:none !important;}
+
+/* ---------- banner aggiornamento ---------- */
+#update-banner{background:var(--gold); color:#14100a; border-radius:14px; padding:14px; margin-bottom:12px;}
+#update-banner p{margin:0 0 10px 0; font-weight:700; font-size:16px;}
+#update-banner .btn{background:#14100a; color:var(--gold2); margin:0; width:100%;}
 </style>
 </head>
 <body>
@@ -309,6 +314,10 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
 <main>
 <!-- ================= HOME ================= -->
 <section id="view-home" class="view active">
+  <div id="update-banner" class="hidden">
+    <p>📣 Nuova versione disponibile</p>
+    <button class="btn" id="update-now">Aggiorna ora</button>
+  </div>
   <div class="card">
     <h2>Che cosa vuoi allenare oggi?</h2>
     <p class="muted">Cinque discipline, come in Memory League, ma in italiano e sul tuo telefono. Memorizza, poi richiama: il punteggio e i progressi restano salvati qui, solo sul telefono.</p>
@@ -1506,8 +1515,37 @@ bindStepper("nom-qty","nom-minus","nom-plus","nomi",6,4);
 renderConversione();
 renderHome();
 if("serviceWorker" in navigator){
+  var swRefreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if (swRefreshing) return;
+    swRefreshing = true;
+    window.location.reload();
+  });
+  var updateBtn = document.getElementById("update-now");
+  if (updateBtn) updateBtn.addEventListener("click", function(){
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if (reg && reg.waiting) reg.waiting.postMessage({type:"SKIP_WAITING"});
+      else window.location.reload();
+    });
+  });
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      reg.update();
+      reg.addEventListener("updatefound", function(){
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", function(){
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            var banner = document.getElementById("update-banner");
+            if (banner) banner.classList.remove("hidden");
+          }
+        });
+      });
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        var b = document.getElementById("update-banner");
+        if (b) b.classList.remove("hidden");
+      }
+    }).catch(function(){});
   });
 }
 </script>

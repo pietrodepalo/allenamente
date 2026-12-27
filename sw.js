@@ -1,5 +1,5 @@
-/* Allenamente — service worker, cache allenamente-v3 */
-var CACHE = "allenamente-v3";
+/* Allenamente — service worker, cache allenamente-v4 */
+var CACHE = "allenamente-v4";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -16,8 +16,33 @@ self.addEventListener("activate", function (e) {
   );
 });
 
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var accept = e.request.headers.get("Accept") || "";
+  var isNav = e.request.mode === "navigate" || accept.indexOf("text/html") !== -1;
+  if (isNav) {
+    /* Navigazioni: NETWORK-FIRST, così gli aggiornamenti arrivano subito.
+       Se la rete fallisce (offline) si serve la copia in cache. */
+    e.respondWith(
+      fetch(e.request).then(function (res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(e.request).then(function (hit) {
+          return hit || caches.match("./index.html");
+        });
+      })
+    );
+    return;
+  }
+  /* Altri file stesso-origin (manifest, icone): cache-first. */
   e.respondWith(
     caches.match(e.request).then(function (hit) {
       if (hit) return hit;
