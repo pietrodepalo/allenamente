@@ -1,5 +1,5 @@
-/* Allenamente — service worker, cache allenamente-v14 */
-var CACHE = "allenamente-v14";
+/* Allenamente — service worker, cache allenamente-v15 */
+var CACHE = "allenamente-v15";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "./faces/faccia-01.jpg",
   "./faces/faccia-02.jpg",
