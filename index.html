@@ -254,6 +254,39 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
   display:inline-block; background:var(--gold); color:#14100a; font-weight:800;
   border-radius:999px; padding:2px 10px; font-size:13px; margin-left:6px;
 }
+/* ---------- flashcard ---------- */
+.fc-counters{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0;}
+.fc-counter{background:var(--navy3); border:1.5px solid var(--line); border-radius:12px; padding:10px 4px; text-align:center;}
+.fc-counter .n{font-size:26px; font-weight:800; color:var(--gold2); font-variant-numeric:tabular-nums;}
+.fc-counter .l{font-size:12px; color:var(--muted); font-weight:700;}
+.fc-card{
+  background:linear-gradient(180deg,#22305a,#1a2547);
+  border:2px solid var(--gold); border-radius:16px; min-height:220px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:24px 14px; margin:10px 0; cursor:pointer; text-align:center;
+}
+.fc-card:active{transform:scale(.99);}
+.fc-front{font-size:64px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.1; word-break:break-word;}
+.fc-front.word{font-size:40px;}
+.fc-hint{color:var(--muted); font-size:14px; margin-top:12px;}
+.fc-answer{font-size:40px; font-weight:800; color:var(--gold2); line-height:1.15; word-break:break-word; margin-top:14px;}
+.fc-answer small{display:block; font-size:15px; color:var(--muted); font-weight:400; margin-top:6px;}
+.fc-answer .fc-num{font-size:22px; color:var(--muted); font-weight:700; margin-top:6px;}
+.fc-grade-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 0 0;}
+.fc-grade{
+  border-radius:12px; border:1.5px solid var(--line); background:var(--navy3);
+  color:var(--ink); padding:12px 6px; font-size:16px; font-weight:700;
+}
+.fc-grade small{display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:2px;}
+.fc-grade.ripeti{border-color:var(--red);}
+.fc-grade.difficile{border-color:#d97b29;}
+.fc-grade.buono{border-color:var(--green);}
+.fc-grade.facile{border-color:var(--gold);}
+.fc-grade.ripeti b{color:var(--red);}
+.fc-grade.difficile b{color:#e09a52;}
+.fc-grade.buono b{color:var(--green);}
+.fc-grade.facile b{color:var(--gold2);}
+.fc-progress{font-size:15px; color:var(--gold2); font-weight:700; text-align:center; font-variant-numeric:tabular-nums;}
 .hidden{display:none !important;}
 </style>
 </head>
@@ -519,6 +552,53 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
   </div>
 </section>
 
+<!-- ================= FLASHCARD ================= -->
+<section id="view-flashcard" class="view">
+  <div class="card">
+    <h2>🧠 Flashcard</h2>
+    <p class="muted">Ripassa lo schedario mentale come con Anki: guarda il numero, dì la parola a voce, tocca la carta per vedere la risposta e valuta quanto la sapevi. Le carte tornano da sole quando è il momento di ripassarle.</p>
+  </div>
+  <div id="fc-start" class="card">
+    <div class="fc-counters">
+      <div class="fc-counter"><div class="n" id="fc-count-new">0</div><div class="l">NUOVE</div></div>
+      <div class="fc-counter"><div class="n" id="fc-count-due">0</div><div class="l">DA RIPASSARE</div></div>
+      <div class="fc-counter"><div class="n" id="fc-count-total">0</div><div class="l">TOTALE</div></div>
+    </div>
+    <h3>Direzione</h3>
+    <div id="fc-dir">
+      <button class="pill fc-dir sel" data-dir="n2w">Numero → Parola</button>
+      <button class="pill fc-dir" data-dir="w2n">Parola → Numero</button>
+    </div>
+    <button class="btn block" id="fc-start-due">Ripassa quelle in scadenza</button>
+    <button class="btn ghost block" id="fc-start-all">Ripassa tutte le carte</button>
+    <p class="muted center" id="fc-start-note"></p>
+  </div>
+  <div id="fc-session" class="card hidden">
+    <div class="fc-progress" id="fc-progress"></div>
+    <div class="fc-card" id="fc-card">
+      <div id="fc-front" class="fc-front"></div>
+      <div id="fc-answer" class="fc-answer hidden" style="width:100%"></div>
+      <div class="fc-hint" id="fc-hint">Tocca la carta per vedere la risposta</div>
+    </div>
+    <button class="btn block" id="fc-show">Mostra risposta</button>
+    <div id="fc-grades" class="hidden">
+      <div class="fc-grade-grid">
+        <button class="fc-grade ripeti" data-g="ripeti"><b>Ripeti</b><small class="fc-ivl"></small></button>
+        <button class="fc-grade difficile" data-g="difficile"><b>Difficile</b><small class="fc-ivl"></small></button>
+        <button class="fc-grade buono" data-g="buono"><b>Buono</b><small class="fc-ivl"></small></button>
+        <button class="fc-grade facile" data-g="facile"><b>Facile</b><small class="fc-ivl"></small></button>
+      </div>
+    </div>
+    <button class="btn ghost block" id="fc-quit">Termina sessione</button>
+  </div>
+  <div id="fc-summary" class="card hidden">
+    <h3>Sessione finita 🎉</h3>
+    <div id="fc-summary-body"></div>
+    <button class="btn block" id="fc-again">Ricomincia le flashcard</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
 <!-- ================= PROGRESSI ================= -->
 <section id="view-progressi" class="view">
   <div class="card">
@@ -574,6 +654,7 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
 
 <nav>
   <button class="nav-btn active" data-view="home"><span class="ic">🏠</span>Home</button>
+  <button class="nav-btn" data-view="flashcard"><span class="ic">🧠</span>Flashcard</button>
   <button class="nav-btn" data-view="schedario"><span class="ic">🗂️</span>Schedario</button>
   <button class="nav-btn" data-view="progressi"><span class="ic">📈</span>Progressi</button>
   <button class="nav-btn" data-view="info"><span class="ic">ℹ️</span>Info</button>
@@ -688,6 +769,7 @@ function showView(name){
   window.scrollTo(0,0);
   if(name==="home") renderHome();
   if(name==="schedario") renderSchedario();
+  if(name==="flashcard") renderFlashcardHome();
   if(name==="progressi") renderProgressi();
 }
 function renderHome(){
@@ -702,6 +784,11 @@ function renderHome(){
     card.addEventListener("click", function(){ openDisc(d.id); });
     box.appendChild(card);
   });
+  var fc=fcCounts();
+  var fcard=el("div","disc");
+  fcard.innerHTML='<div class="emoji">🧠</div><div class="body"><h2>Flashcard</h2><p>Ripassa lo schedario mentale, stile Anki: rispondi a voce e valuta quanto la sapevi.</p><div class="stats">Nuove: '+fc.nuove+' &nbsp;·&nbsp; Da ripassare: '+fc.due+' &nbsp;·&nbsp; Totale: '+fc.totale+'</div></div><div class="go">›</div>';
+  fcard.addEventListener("click", function(){ showView("flashcard"); });
+  box.appendChild(fcard);
 }
 function openDisc(id){
   showView(id);
@@ -1224,6 +1311,186 @@ function renderConversione(){
   ex.innerHTML='<p>44 = <b>'+(e44?e44.w:"Aurora")+'</b> (R-R) &nbsp;·&nbsp; 79 = <b>'+(e79?e79.w:"Cubo")+'</b> (C dura-B)</p>';
   $("conv-note").textContent=CONVERSIONE.note||"";
 }
+
+/* ================= FLASHCARD (stile Anki) ================= */
+var LS_FC="allenamente_flashcard";
+var DAY_MS=86400000;
+function getFC(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LS_FC)||"{}");
+    if(!s.cards) s.cards={};
+    if(!s.dir) s.dir="n2w";
+    return s;
+  }catch(e){ return {dir:"n2w", cards:{}}; }
+}
+function setFC(s){ try{ localStorage.setItem(LS_FC, JSON.stringify(s)); }catch(e){} }
+function fcAllCards(){
+  var data=schEffective();
+  return data.entries.concat(data.singles);
+}
+function fcDueCutoff(){
+  var d=new Date();
+  d.setHours(23,59,59,999);
+  return d.getTime();
+}
+function fcCounts(){
+  var st=getFC(), cut=fcDueCutoff();
+  var cards=fcAllCards();
+  var nuove=0, due=0;
+  cards.forEach(function(c){
+    var s=st.cards[c.n];
+    if(!s) nuove++;
+    else if(s.due<=cut) due++;
+  });
+  return {nuove:nuove, due:due, totale:cards.length};
+}
+function fmtIvl(ivl){
+  if(ivl<=0) return "tra 10 minuti";
+  if(ivl===1) return "tra 1 giorno";
+  if(ivl<30) return "tra "+ivl+" giorni";
+  var m=Math.round(ivl/30);
+  return "tra "+m+(m===1?" mese":" mesi");
+}
+function fcNextInterval(state, grade){
+  var now=Date.now();
+  if(!state){
+    if(grade==="ripeti") return {ivl:0, due:now+10*60000, again:true};
+    if(grade==="difficile") return {ivl:1, due:now+DAY_MS, again:false};
+    if(grade==="buono") return {ivl:3, due:now+3*DAY_MS, again:false};
+    return {ivl:7, due:now+7*DAY_MS, again:false};
+  }
+  var ivl=state.ivl||1;
+  if(grade==="ripeti") return {ivl:1, due:now+DAY_MS, again:true};
+  if(grade==="difficile"){ var d=Math.max(1, Math.round(ivl*1.2)); return {ivl:d, due:now+d*DAY_MS, again:false}; }
+  if(grade==="buono"){ var b=Math.round(ivl*2.5); return {ivl:b, due:now+b*DAY_MS, again:false}; }
+  var f=Math.min(90, Math.round(ivl*3.5)); return {ivl:f, due:now+f*DAY_MS, again:false};
+}
+var fcQueue=[], fcTotal=0, fcUnique=0, fcStats=null, fcCurrent=null, fcMode="due", fcDoneSet={};
+function renderFlashcardHome(){
+  var c=fcCounts();
+  $("fc-count-new").textContent=c.nuove;
+  $("fc-count-due").textContent=c.due;
+  $("fc-count-total").textContent=c.totale;
+  var st=getFC();
+  document.querySelectorAll(".fc-dir").forEach(function(b){ b.classList.toggle("sel", b.getAttribute("data-dir")===st.dir); });
+  var nothingDue=(c.nuove + c.due) === 0;
+  $("fc-start-due").disabled=nothingDue;
+  $("fc-start-note").textContent = nothingDue ? "Niente in scadenza: sei a posto! Puoi comunque ripassare tutte le carte." : "";
+  $("fc-start").classList.remove("hidden");
+  $("fc-session").classList.add("hidden");
+  $("fc-summary").classList.add("hidden");
+}
+function fcStart(mode){
+  fcMode=mode;
+  var st=getFC(), cut=fcDueCutoff();
+  var cards=fcAllCards();
+  var deck;
+  if(mode==="due"){
+    deck=cards.filter(function(c){ var s=st.cards[c.n]; return !s || s.due<=cut; });
+  } else {
+    deck=cards.slice();
+  }
+  if(!deck.length){
+    $("fc-start-note").textContent="Niente carte in questa modalità: prova con l'altra.";
+    return;
+  }
+  fcQueue=shuffle(deck);
+  fcTotal=fcQueue.length; fcUnique=0; fcDoneSet={};
+  fcStats={ripeti:0, difficile:0, buono:0, facile:0};
+  $("fc-start").classList.add("hidden");
+  $("fc-summary").classList.add("hidden");
+  $("fc-session").classList.remove("hidden");
+  fcShowCard();
+}
+function fcFrontText(card){
+  return getFC().dir==="n2w" ? card.n : card.w;
+}
+function fcBackHTML(card){
+  var st=getFC();
+  if(st.dir==="n2w"){
+    return card.w+(card.note?'<small>'+card.note+'</small>':"")+'<div class="fc-num">'+card.n+'</div>';
+  }
+  return card.n+'<div class="fc-num">'+card.w+(card.note?" ("+card.note+")":"")+'</div>';
+}
+function fcShowCard(){
+  fcCurrent=fcQueue[0];
+  var front=$("fc-front");
+  front.textContent=fcFrontText(fcCurrent);
+  front.classList.toggle("word", getFC().dir==="w2n");
+  $("fc-answer").innerHTML="";
+  $("fc-answer").classList.add("hidden");
+  $("fc-hint").textContent="Tocca la carta per vedere la risposta";
+  $("fc-show").classList.remove("hidden");
+  $("fc-grades").classList.add("hidden");
+  fcRenderProgress();
+}
+function fcRenderProgress(){
+  $("fc-progress").textContent="Fatte "+fcUnique+" / "+fcTotal+(fcQueue.length? " · In coda: "+fcQueue.length : "");
+}
+function fcFlip(){
+  if(!fcCurrent) return;
+  if(!$("fc-answer").classList.contains("hidden")) return;
+  $("fc-answer").innerHTML=fcBackHTML(fcCurrent);
+  $("fc-answer").classList.remove("hidden");
+  $("fc-hint").textContent="Quanto la sapevi?";
+  $("fc-show").classList.add("hidden");
+  var st=getFC();
+  var state=st.cards[fcCurrent.n]||null;
+  document.querySelectorAll("#fc-grades .fc-grade").forEach(function(b){
+    var g=b.getAttribute("data-g");
+    var nx=fcNextInterval(state, g);
+    b.querySelector(".fc-ivl").textContent="torna "+fmtIvl(nx.ivl);
+  });
+  $("fc-grades").classList.remove("hidden");
+}
+function fcGrade(grade){
+  if(!fcCurrent) return;
+  if($("fc-grades").classList.contains("hidden")) return;
+  var st=getFC();
+  var state=st.cards[fcCurrent.n]||null;
+  var nx=fcNextInterval(state, grade);
+  st.cards[fcCurrent.n]={ivl:nx.ivl, due:nx.due};
+  setFC(st);
+  fcStats[grade]++;
+  if(!fcDoneSet[fcCurrent.n]){ fcDoneSet[fcCurrent.n]=true; fcUnique++; }
+  fcQueue.shift();
+  if(nx.again) fcQueue.push(fcCurrent);
+  fcCurrent=null;
+  if(fcQueue.length===0) fcSummary(false);
+  else fcShowCard();
+}
+function fcSummary(interrupted){
+  $("fc-session").classList.add("hidden");
+  $("fc-start").classList.add("hidden");
+  var c=fcCounts();
+  var body=$("fc-summary-body");
+  body.innerHTML =
+    '<p>Carte fatte: <b>'+fcUnique+'</b> di '+fcTotal+'</p>'+
+    '<p>🔁 Ripeti: <b>'+fcStats.ripeti+'</b><br>'+
+    '😐 Difficile: <b>'+fcStats.difficile+'</b><br>'+
+    '🙂 Buono: <b>'+fcStats.buono+'</b><br>'+
+    '😄 Facile: <b>'+fcStats.facile+'</b></p>'+
+    '<p class="muted">Restano in scadenza oggi: <b>'+c.due+'</b> · Nuove: <b>'+c.nuove+'</b></p>'+
+    (interrupted?'<p class="muted">Sessione interrotta: le carte rimaste torneranno in scadenza.</p>':"");
+  $("fc-summary").classList.remove("hidden");
+}
+document.querySelectorAll(".fc-dir").forEach(function(b){
+  b.addEventListener("click", function(){
+    var st=getFC(); st.dir=b.getAttribute("data-dir"); setFC(st);
+    renderFlashcardHome();
+  });
+});
+$("fc-start-due").addEventListener("click", function(){ fcStart("due"); });
+$("fc-start-all").addEventListener("click", function(){ fcStart("all"); });
+$("fc-show").addEventListener("click", fcFlip);
+$("fc-card").addEventListener("click", function(){
+  if($("fc-grades").classList.contains("hidden")) fcFlip();
+});
+document.querySelectorAll("#fc-grades .fc-grade").forEach(function(b){
+  b.addEventListener("click", function(){ fcGrade(b.getAttribute("data-g")); });
+});
+$("fc-quit").addEventListener("click", function(){ fcSummary(true); });
+$("fc-again").addEventListener("click", renderFlashcardHome);
 
 /* ================= AVVIO ================= */
 bindPills("num-times","num-time");
