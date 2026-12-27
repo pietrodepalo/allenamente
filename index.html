@@ -445,25 +445,25 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
       <button class="pill car-time sel" data-t="120">120 secondi</button>
       <button class="pill car-time" data-t="300">300 secondi</button>
     </div>
-    <h3 style="margin-top:14px">Quanti mazzi?</h3>
+    <h3 style="margin-top:14px">Quante carte?</h3>
     <div class="qty-stepper">
-      <button class="btn ghost small" id="car-decks-minus">−</button>
-      <input type="number" id="car-decks" class="qty-input" min="1" value="1" inputmode="numeric">
-      <button class="btn ghost small" id="car-decks-plus">+</button>
+      <button class="btn ghost small" id="car-qty-minus">−</button>
+      <input type="number" id="car-qty" class="qty-input" min="1" value="52" inputmode="numeric">
+      <button class="btn ghost small" id="car-qty-plus">+</button>
     </div>
-    <p class="muted center" id="car-total-label">1 mazzo = 52 carte. Scorri la lista e memorizza l'ordine.</p>
+    <p class="muted center" id="car-total-label">52 carte = 1 mazzo intero. Scorri la lista e memorizza l'ordine.</p>
     <button class="btn block" id="car-start">Inizia l'allenamento</button>
     <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
   </div>
   <div id="car-memo" class="card hidden">
     <div class="timer" id="car-timer">02:00</div>
-    <p class="muted center">Memorizza il mazzo, carta per carta.</p>
+    <p class="muted center">Memorizza le carte, in ordine.</p>
     <div class="deck-list" id="car-list"></div>
     <button class="btn block" id="car-finish">Ho finito, vado al richiamo</button>
   </div>
   <div id="car-recall" class="card hidden">
     <h3>Ricostruisci il mazzo in ordine</h3>
-    <p class="muted">Tocca le carte nel vassoio: vanno in fila in alto, in ordine. Tocca una carta in fila per toglierla, o usa "Annulla ultima".</p>
+    <p class="muted">Tocca le carte nel vassoio: vanno in fila in alto, in ordine. Il vassoio è in ordine: picche, cuori, fiori, quadri, dall'asso al K. Tocca una carta in fila per toglierla, o usa "Annulla ultima".</p>
     <div class="seq-bar" id="car-seq"></div>
     <div class="center"><span id="car-count">0 / –</span></div>
     <button class="btn ghost small" id="car-undo">Annulla ultima</button>
@@ -752,7 +752,7 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
   </div>
   <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
 </section>
-<footer class="app-footer">Allenamente — versione 1.5.2</footer>
+<footer class="app-footer">Allenamente — versione 1.5.3</footer>
 </main>
 
 <nav>
@@ -1125,21 +1125,24 @@ function cardKey(c){ return c.r+c.s; }
 function cardHTML(c, cls){
   return '<div class="pcard '+(c.red?"red ":"")+(cls||"mini")+'"><span class="r">'+c.r+'</span><span class="s">'+c.s+'</span></div>';
 }
-var carTarget=[], carTime=120, carSeq=[], carTray=[], carDecks=1;
+var carTarget=[], carTime=120, carSeq=[], carTray=[], carCount=52;
+var CAR_SUIT_ORDER={"♠":0,"♥":1,"♣":2,"♦":3};
 function carSetup(){
   showStage("car","setup");
-  carDecks=readQty("car-decks",1);
-  $("car-decks").value=carDecks;
+  carCount=readQty("car-qty",1);
+  $("car-qty").value=carCount;
   updateCarLabel();
 }
 function updateCarLabel(){
-  var d=readQty("car-decks",1);
-  $("car-total-label").textContent=d+(d===1?" mazzo = ":" mazzi = ")+(d*52)+" carte. Scorri la lista e memorizza l'ordine.";
+  var n=readQty("car-qty",1);
+  var extra = n===52 ? " = 1 mazzo intero." : (n>52 ? " ("+Math.ceil(n/52)+" mazzi)." : ".");
+  $("car-total-label").textContent=n+" carte"+extra+" Scorri la lista e memorizza l'ordine.";
 }
 function carStart(){
-  carDecks=readQty("car-decks",1);
+  carCount=readQty("car-qty",1);
   carTime=selTime("car-times","car-time",120);
-  carTarget=shuffle(buildDeck(carDecks));
+  var decks=Math.max(1, Math.ceil(carCount/52));
+  carTarget=shuffle(buildDeck(decks)).slice(0, carCount);
   var list=$("car-list"); list.innerHTML="";
   carTarget.forEach(function(c,i){
     var row=el("div","deck-row");
@@ -1152,7 +1155,12 @@ function carStart(){
 function carRecall(){
   stopTimer();
   carSeq=[];
-  carTray=shuffle(carTarget);
+  /* Vassoio IN ORDINE (picche, cuori, fiori, quadri — dall'asso al K),
+     non mescolato: così le carte si trovano subito. */
+  carTray=carTarget.slice().sort(function(a,b){
+    var ds=CAR_SUIT_ORDER[a.s]-CAR_SUIT_ORDER[b.s];
+    return ds!==0 ? ds : (RANKS.indexOf(a.r)-RANKS.indexOf(b.r));
+  });
   renderCarRecall();
   showStage("car","recall");
 }
@@ -1658,7 +1666,7 @@ bindPills("par-times","par-time");
 bindPills("nom-times","nom-time");
 bindStepper("num-qty","num-minus","num-plus","numeri",10,4);
 bindStepper("imm-qty","imm-minus","imm-plus","immagini",8,4);
-bindStepper("car-decks","car-decks-minus","car-decks-plus","mazzi",1,1,updateCarLabel);
+bindStepper("car-qty","car-qty-minus","car-qty-plus","carte",52,1,updateCarLabel);
 bindStepper("par-qty","par-minus","par-plus","parole",10,5);
 bindStepper("nom-qty","nom-minus","nom-plus","nomi",6,4);
 renderConversione();
