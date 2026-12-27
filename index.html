@@ -212,8 +212,26 @@ input:focus{outline:2px solid var(--gold);}
 .result-score small{font-size:20px; color:var(--muted);}
 .ok{color:var(--green); font-weight:700;}
 .ko{color:var(--red); font-weight:700;}
-.diff{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px;}
-.diff .ok,.diff .ko{font-weight:700;}
+/* ---------- griglia risultati (stile Memory League) ---------- */
+.res-legend{font-size:14px; color:var(--muted); text-align:center; margin:6px 0 10px 0;}
+.res-legend b.ok{color:var(--green);}
+.res-legend b.ko{color:var(--red);}
+.res-row{display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px 0; align-items:stretch;}
+.res-row .lbl{flex:0 0 100%; font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.6px; text-transform:uppercase; margin-bottom:1px;}
+.res-cell{
+  background:var(--navy3); border:1.5px solid var(--line); border-radius:8px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+}
+.res-cell.digit{width:34px; height:44px; font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; font-family:ui-monospace,Menlo,Consolas,monospace;}
+.res-cell.word{min-width:58px; max-width:46%; padding:8px 10px; font-size:15px; font-weight:700; word-break:break-word;}
+.res-cell.img{width:52px; height:52px; font-size:30px;}
+.res-cell.card{padding:3px; background:var(--navy3);}
+.res-cell.face{flex-direction:column; gap:4px; min-width:88px; padding:8px 6px; font-size:14px; font-weight:700;}
+.res-cell.face .face-circle{width:44px; height:44px; font-size:18px; margin:0;}
+.res-cell.ok{background:rgba(88,179,104,.22); border-color:var(--green); color:#9adfa9;}
+.res-cell.ko{background:rgba(224,82,82,.20); border-color:var(--red); color:#f2a0a0;}
+.res-cell.empty{border-style:dashed; background:transparent; color:var(--muted);}
+.res-scroll{max-height:40vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:8px; background:var(--navy3);}
 
 /* ---------- schedario ---------- */
 .sch-row{
@@ -363,7 +381,7 @@ table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center
   </div>
   <div id="num-result" class="card hidden">
     <div class="result-score" id="num-score"></div>
-    <div id="num-diff" class="diff"></div>
+    <div id="num-diff"></div>
     <p class="muted" id="num-note"></p>
     <button class="btn block" id="num-again">Allena di nuovo</button>
     <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
@@ -691,6 +709,29 @@ function pickCycled(arr,n){
   return out.slice(0,n);
 }
 function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ---------- griglia risultati (stile Memory League) ---------- */
+function resLegend(){
+  return '<p class="res-legend">Sopra quello da ricordare, sotto quello che hai scritto tu. <b class="ok">Verde = giusto</b>, <b class="ko">rosso = sbagliato</b>.</p>';
+}
+/* items: [{top:html, bottom:html|null, ok:bool, topEmpty:bool}]
+   Riga sopra = da ricordare (neutra), riga sotto = la risposta (verde/rossa). */
+function resRows(items, cellCls){
+  var top="", bot="";
+  items.forEach(function(it){
+    var base="res-cell "+cellCls;
+    top+='<div class="'+base+(it.topEmpty?" empty":"")+'">'+it.top+'</div>';
+    if(it.bottom===null || it.bottom===undefined || it.bottom===""){
+      bot+='<div class="'+base+' ko empty">–</div>';
+    } else {
+      bot+='<div class="'+base+' '+(it.ok?"ok":"ko")+'">'+it.bottom+'</div>';
+    }
+  });
+  return '<div class="res-row"><div class="lbl">Da ricordare</div>'+top+'</div>'
+    +'<div class="res-row"><div class="lbl">La tua risposta</div>'+bot+'</div>';
+}
+function resGrid(items, cellCls){ return resLegend()+resRows(items, cellCls); }
 function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
 function fmtData(ts){ var d=new Date(ts); return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
 
@@ -863,16 +904,17 @@ function numRecall(){
 }
 function numCheck(){
   var inp=$("num-input").value.replace(/\D/g,"");
-  var tot=numTarget.length, punti=0, html="";
+  var tot=numTarget.length, punti=0, items=[];
   for(var i=0;i<tot;i++){
     var ok = inp[i]===numTarget[i];
     if(ok) punti++;
-    html+='<span class="'+(ok?"ok":"ko")+'">'+numTarget[i]+'</span>';
-    if(inp[i]!==undefined && inp[i]!==numTarget[i]) html+='<span class="ko" style="font-size:12px">('+ (inp[i]||"–") +')</span>';
-    html+=" ";
+    items.push({top:numTarget[i], bottom:(inp[i]!==undefined?inp[i]:null), ok:ok});
+  }
+  for(var j=tot;j<inp.length;j++){
+    items.push({top:"–", topEmpty:true, bottom:inp[j], ok:false});
   }
   $("num-score").innerHTML=punti+'<small> / '+tot+'</small>';
-  $("num-diff").innerHTML="<p>Numero giusto: "+html+"</p><p class='muted'>Tra parentesi quello che hai scritto tu, dove è diverso.</p>";
+  $("num-diff").innerHTML=resGrid(items,"digit");
   var note="";
   if(punti===tot){
     note="Perfetto! Tutte giuste.";
@@ -945,14 +987,14 @@ function renderImmRecall(){
   $("imm-check").disabled = immSlots.indexOf(null)!==-1;
 }
 function immCheck(){
-  var punti=0, html='<div class="emoji-grid">';
+  var punti=0, items=[];
   for(var i=0;i<immCount;i++){
-    var ok=immSlots[i] && immSlots[i].e===immTarget[i]; if(ok) punti++;
-    html+='<div class="emoji-cell" style="'+(ok?"border-color:var(--green)":"border-color:var(--red)")+'"><div>'+immTarget[i]+'</div><div class="pos">'+(i+1)+' '+(ok?"✓":"· tu: "+((immSlots[i]&&immSlots[i].e)||"–"))+'</div></div>';
+    var mine=immSlots[i] ? immSlots[i].e : null;
+    var ok=!!mine && mine===immTarget[i]; if(ok) punti++;
+    items.push({top:immTarget[i], bottom:mine, ok:ok});
   }
-  html+='</div>';
   $("imm-score").innerHTML=punti+'<small> / '+immCount+'</small>';
-  $("imm-diff").innerHTML=html;
+  $("imm-diff").innerHTML=resGrid(items,"img");
   saveResult("immagini", punti, immCount);
   showStage("imm","result");
 }
@@ -1027,13 +1069,13 @@ function renderCarRecall(){
   $("car-check").disabled = carSeq.length!==carTarget.length;
 }
 function carCheck(){
-  var punti=0, rows="";
+  var punti=0, items=[];
   for(var i=0;i<carTarget.length;i++){
     var ok=cardKey(carSeq[i])===cardKey(carTarget[i]); if(ok) punti++;
-    rows+='<div class="deck-row"><span class="n">'+(i+1)+'.</span>'+cardHTML(carTarget[i],"small")+'<span class="'+(ok?"ok":"ko")+'">'+(ok?"✓ giusta":"✗ tu: "+carSeq[i].r+carSeq[i].s)+'</span></div>';
+    items.push({top:cardHTML(carTarget[i],"small"), bottom:cardHTML(carSeq[i],"small"), ok:ok});
   }
   $("car-score").innerHTML=punti+'<small> / '+carTarget.length+'</small>';
-  $("car-diff").innerHTML='<p class="muted">Confronto posizione per posizione (scorri):</p><div class="deck-list" style="max-height:38vh">'+rows+'</div>';
+  $("car-diff").innerHTML=resLegend()+'<div class="res-scroll">'+resRows(items,"card")+'</div>';
   saveResult("carte", punti, carTarget.length);
   showStage("car","result");
 }
@@ -1076,15 +1118,15 @@ function parRecall(){
 }
 function parCheck(){
   var inputs=$("par-inputs").querySelectorAll("input");
-  var punti=0, html='<ol class="word-list">';
+  var punti=0, items=[];
   for(var i=0;i<parCount;i++){
-    var mine=norm(inputs[i].value), ok=mine===norm(parTarget[i]);
+    var mine=(inputs[i].value||"").trim();
+    var ok=norm(mine)===norm(parTarget[i]);
     if(ok) punti++;
-    html+='<li><span class="n">'+(i+1)+'.</span><span class="'+(ok?"ok":"ko")+'">'+parTarget[i]+'</span>'+(ok?"":'<span class="muted"> — tu: '+(inputs[i].value.trim()||"–")+'</span>')+'</li>';
+    items.push({top:esc(parTarget[i]), bottom:mine?esc(mine):null, ok:ok});
   }
-  html+='</ol>';
   $("par-score").innerHTML=punti+'<small> / '+parCount+'</small>';
-  $("par-diff").innerHTML=html;
+  $("par-diff").innerHTML=resGrid(items,"word");
   saveResult("parole", punti, parCount);
   showStage("par","result");
 }
@@ -1147,12 +1189,11 @@ function nomRound(){
 }
 function nomResult(){
   $("nom-score").innerHTML=nomPunti+'<small> / '+nomCount+'</small>';
-  var html='<div class="face-grid">';
-  nomRisposte.forEach(function(r){
-    html+='<div class="face-card"><div class="face-circle" style="background:'+r.faccia.colore+'">'+r.faccia.iniziali+'</div><div class="nm">'+r.faccia.nome+'</div><div class="'+(r.ok?"ok":"ko")+'">'+(r.ok?"✓ giusta":"✗ tu: "+r.scelto)+'</div></div>';
+  var items=nomRisposte.map(function(r){
+    var circle='<div class="face-circle" style="background:'+r.faccia.colore+'">'+r.faccia.iniziali+'</div>';
+    return {top:circle+'<div>'+esc(r.faccia.nome)+'</div>', bottom:circle+'<div>'+esc(r.scelto)+'</div>', ok:r.ok};
   });
-  html+='</div>';
-  $("nom-diff").innerHTML=html;
+  $("nom-diff").innerHTML=resGrid(items,"face");
   saveResult("nomi", nomPunti, nomCount);
   showStage("nom","result");
 }
