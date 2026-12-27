@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1f2d50">
+<meta name="description" content="Allenamente — allena la memoria in italiano: numeri, immagini, carte, parole, nomi e volti.">
+<title>Allenamente — Allena la memoria</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#1f2d50; --navy2:#28355f; --navy3:#16223f; --bg:#10182e;
+  --gold:#a8842c; --gold2:#d9b45b; --ink:#f2ede1; --muted:#9aa7c7;
+  --red:#e05252; --green:#58b368; --card:#1a2547; --line:#33406b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.45; min-height:100vh;
+}
+button{font-family:inherit; cursor:pointer;}
+input,select{font-family:inherit;}
+h1,h2,h3{margin:0 0 8px 0; line-height:1.25;}
+p{margin:0 0 10px 0;}
+small{color:var(--muted);}
+a{color:var(--gold2);}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:20;
+  background:linear-gradient(180deg,#1f2d50,#16223f);
+  border-bottom:2px solid var(--gold);
+  padding:10px 14px; display:flex; align-items:center; gap:10px;
+}
+header .logo{width:44px; height:44px; flex:0 0 44px;}
+header h1{font-size:24px; letter-spacing:.5px; margin:0; color:var(--gold2);}
+header .sub{font-size:12px; color:var(--muted); margin:0;}
+header .spacer{flex:1;}
+
+/* ---------- layout ---------- */
+main{max-width:560px; margin:0 auto; padding:14px 14px 92px 14px;}
+.view{display:none;}
+.view.active{display:block;}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px; margin-bottom:12px;
+}
+.card h2{font-size:19px; color:var(--gold2);}
+.card h3{font-size:16px; color:var(--gold2);}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-block; border:none; border-radius:10px;
+  background:var(--gold); color:#14100a; font-weight:700; font-size:16px;
+  padding:12px 20px; margin:4px 4px 4px 0;
+}
+.btn:active{transform:scale(.97);}
+.btn.ghost{background:transparent; border:1.5px solid var(--gold); color:var(--gold2);}
+.btn.small{font-size:14px; padding:8px 12px;}
+.btn.danger{background:transparent; border:1.5px solid var(--red); color:var(--red);}
+.btn:disabled{opacity:.45; cursor:default;}
+.btn.block{display:block; width:100%; text-align:center; margin:8px 0 0 0;}
+.pill{
+  display:inline-block; border:1.5px solid var(--line); background:var(--navy3);
+  color:var(--ink); border-radius:999px; padding:8px 14px; margin:3px; font-size:15px;
+}
+.pill.sel{border-color:var(--gold); background:var(--gold); color:#14100a; font-weight:700;}
+
+/* ---------- bottom nav ---------- */
+nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:20;
+  background:#16223f; border-top:2px solid var(--gold);
+  display:flex; max-width:560px; margin:0 auto;
+}
+nav button{
+  flex:1; background:none; border:none; color:var(--muted);
+  padding:10px 2px 12px 2px; font-size:12px; font-weight:600;
+}
+nav button .ic{display:block; font-size:20px; line-height:1.1;}
+nav button.active{color:var(--gold2);}
+
+/* ---------- home discipline cards ---------- */
+.disc{
+  display:flex; gap:12px; align-items:flex-start;
+  background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:14px; margin-bottom:12px; cursor:pointer;
+}
+.disc:active{transform:scale(.99);}
+.disc .emoji{font-size:34px; line-height:1; flex:0 0 40px; text-align:center;}
+.disc .body{flex:1;}
+.disc h2{font-size:18px; margin:0 0 2px 0;}
+.disc p{font-size:14px; color:var(--muted); margin:0 0 6px 0;}
+.disc .stats{font-size:13px; color:var(--gold2);}
+.disc .go{color:var(--gold2); font-size:22px; line-height:1;}
+
+/* ---------- timer & big displays ---------- */
+.timer{
+  font-size:44px; font-weight:800; text-align:center; color:var(--gold2);
+  font-variant-numeric:tabular-nums; margin:6px 0 2px 0;
+}
+.timer.low{color:var(--red);}
+.bigdigits{
+  font-size:30px; font-weight:700; letter-spacing:4px; text-align:center;
+  word-break:break-all; background:var(--navy3); border:1px solid var(--line);
+  border-radius:12px; padding:18px 10px; margin:10px 0; font-variant-numeric:tabular-nums;
+}
+.center{text-align:center;}
+.muted{color:var(--muted); font-size:14px;}
+
+/* ---------- recall inputs ---------- */
+input[type=text],input[type=tel],input[type=search],input[type=number]{
+  width:100%; background:var(--navy3); border:1.5px solid var(--line);
+  color:var(--ink); border-radius:10px; padding:12px; font-size:17px; margin:4px 0;
+}
+input:focus{outline:2px solid var(--gold);}
+.grid-inputs{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.grid-inputs input{margin:0;}
+
+/* ---------- emoji / images ---------- */
+.emoji-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0;}
+.emoji-cell{
+  background:var(--navy3); border:1.5px solid var(--line); border-radius:12px;
+  aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:38px;
+}
+.emoji-cell .pos{font-size:11px; color:var(--muted); font-weight:700;}
+.emoji-cell.picked{border-color:var(--gold); background:#2c3a66;}
+.slot-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:10px 0;}
+.slot{
+  background:var(--navy3); border:2px dashed var(--line); border-radius:12px;
+  aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:34px; min-height:64px;
+}
+.slot.filled{border-style:solid; border-color:var(--gold);}
+.slot .pos{font-size:11px; color:var(--muted); font-weight:700;}
+.tray{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0;}
+.tray .t{
+  font-size:34px; background:var(--navy3); border:1.5px solid var(--line);
+  border-radius:12px; width:58px; height:58px; display:flex; align-items:center; justify-content:center;
+}
+.tray .t.used{opacity:.25;}
+
+/* ---------- cards (playing cards) ---------- */
+.pcard{
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  background:#fdfdf8; color:#141414; border-radius:8px; border:1px solid #c9c9c9;
+  font-weight:700; line-height:1.05; box-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.pcard.red{color:#c81e1e;}
+.pcard .r{font-size:15px;}
+.pcard .s{font-size:14px;}
+.pcard.mini{width:44px; height:60px;}
+.pcard.small{width:36px; height:50px;}
+.pcard.small .r{font-size:12px;} .pcard.small .s{font-size:11px;}
+.deck-list{max-height:46vh; overflow-y:auto; border:1px solid var(--line); border-radius:12px; padding:6px; background:var(--navy3);}
+.deck-row{
+  display:flex; align-items:center; gap:10px; padding:5px 8px;
+  border-bottom:1px solid var(--line); font-size:16px;
+}
+.deck-row:last-child{border-bottom:none;}
+.deck-row .n{color:var(--muted); width:28px; text-align:right; font-variant-numeric:tabular-nums;}
+.seq-bar{
+  display:flex; flex-wrap:wrap; gap:4px; min-height:56px;
+  background:var(--navy3); border:1px solid var(--line); border-radius:12px; padding:6px; margin:8px 0;
+}
+.seq-bar .pcard{margin:1px;}
+.card-tray{display:flex; flex-wrap:wrap; gap:5px; justify-content:center; margin:8px 0;}
+.card-tray .pcard{margin:0;}
+
+/* ---------- words ---------- */
+.word-list{list-style:none; margin:10px 0; padding:0;}
+.word-list li{
+  display:flex; gap:10px; align-items:center; padding:9px 10px;
+  border-bottom:1px solid var(--line); font-size:18px;
+}
+.word-list li .n{color:var(--muted); width:26px; text-align:right; font-variant-numeric:tabular-nums;}
+
+/* ---------- faces ---------- */
+.face-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px 0;}
+.face-card{
+  background:var(--navy3); border:1.5px solid var(--line); border-radius:12px;
+  padding:12px 6px; text-align:center;
+}
+.face-circle{
+  width:64px; height:64px; border-radius:50%; margin:0 auto 8px auto;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; font-weight:800; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.face-card .nm{font-size:15px; font-weight:700;}
+.face-big{width:96px; height:96px; font-size:38px;}
+.opt-btn{
+  display:block; width:100%; text-align:left; background:var(--navy3);
+  border:1.5px solid var(--line); color:var(--ink); border-radius:10px;
+  padding:13px 14px; font-size:17px; margin:6px 0;
+}
+.opt-btn:active{background:#2c3a66;}
+
+/* ---------- result ---------- */
+.result-score{font-size:52px; font-weight:800; text-align:center; color:var(--gold2); margin:4px 0;}
+.result-score small{font-size:20px; color:var(--muted);}
+.ok{color:var(--green); font-weight:700;}
+.ko{color:var(--red); font-weight:700;}
+.diff{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px;}
+.diff .ok,.diff .ko{font-weight:700;}
+
+/* ---------- schedario ---------- */
+.sch-row{
+  display:flex; align-items:center; gap:10px; padding:8px 10px;
+  border-bottom:1px solid var(--line);
+}
+.sch-row .num{
+  flex:0 0 46px; text-align:center; font-weight:800; color:var(--gold2);
+  background:var(--navy3); border-radius:8px; padding:6px 0; font-variant-numeric:tabular-nums;
+}
+.sch-row .w{flex:1; font-size:17px;}
+.sch-row .w small{display:block; color:var(--muted); font-size:12px;}
+.sch-row .edit{flex:0 0 auto;}
+.sch-edit input{margin:2px 0; padding:9px;}
+.tabs{display:flex; gap:6px; margin:0 0 12px 0; flex-wrap:wrap;}
+.tab-btn{
+  flex:1; background:var(--navy3); border:1.5px solid var(--line); color:var(--ink);
+  border-radius:10px; padding:10px 6px; font-size:14px; font-weight:700; min-width:90px;
+}
+.tab-btn.sel{background:var(--gold); border-color:var(--gold); color:#14100a;}
+table.conv{width:100%; border-collapse:collapse; margin:8px 0;}
+table.conv td,table.conv th{
+  border:1px solid var(--line); padding:9px 8px; text-align:left; font-size:16px;
+}
+table.conv th{background:var(--navy3); color:var(--gold2);}
+table.conv td:first-child{font-weight:800; color:var(--gold2); text-align:center; width:44px; font-size:18px;}
+.rec-row{
+  display:flex; justify-content:space-between; gap:8px; padding:9px 4px;
+  border-bottom:1px solid var(--line); font-size:15px;
+}
+.rec-row .d{color:var(--muted); font-size:13px;}
+.hist-row{
+  display:flex; justify-content:space-between; gap:8px; padding:8px 4px;
+  border-bottom:1px solid var(--line); font-size:15px;
+}
+.hist-row .d{color:var(--muted); font-size:13px; white-space:nowrap;}
+.badge{
+  display:inline-block; background:var(--gold); color:#14100a; font-weight:800;
+  border-radius:999px; padding:2px 10px; font-size:13px; margin-left:6px;
+}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="2" y="2" width="96" height="96" rx="20" fill="#10182e"/>
+    <path d="M50 22 C36 14 20 22 18 38 C16 50 22 58 20 66 C18 80 32 90 50 88 C68 90 82 80 80 66 C78 58 84 50 82 38 C80 22 64 14 50 22 Z" fill="#1f2d50" stroke="#a8842c" stroke-width="2.5"/>
+    <path d="M50 24 L50 86" stroke="#a8842c" stroke-width="2.5"/>
+    <path d="M50 30 C40 34 34 44 36 54 M50 46 C42 50 40 60 44 68 M50 62 C44 66 42 74 46 80" fill="none" stroke="#d9b45b" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M50 30 C60 34 66 44 64 54 M50 46 C58 50 60 60 56 68 M50 62 C56 66 58 74 54 80" fill="none" stroke="#a8842c" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Allenamente</h1>
+    <p class="sub">Allena la memoria, in italiano</p>
+  </div>
+  <div class="spacer"></div>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="view-home" class="view active">
+  <div class="card">
+    <h2>Che cosa vuoi allenare oggi?</h2>
+    <p class="muted">Cinque discipline, come in Memory League, ma in italiano e sul tuo telefono. Memorizza, poi richiama: il punteggio e i progressi restano salvati qui, solo sul telefono.</p>
+  </div>
+  <div id="home-cards"></div>
+  <div class="card">
+    <h3>Per il mentalista</h3>
+    <p style="font-size:14px">Le <b>Carte</b> sono l'allenamento per il mazzo Mnemonica. I <b>Numeri</b> allenano le forzature e il Codice a Due. Le <b>Immagini</b> allenano la memoria visiva: una carta, un oggetto, la scelta dello spettatore.</p>
+    <button class="btn ghost small" id="home-info">Come funzionano le tecniche ›</button>
+  </div>
+</section>
+
+<!-- ================= NUMERI ================= -->
+<section id="view-numeri" class="view">
+  <div class="card"><h2>🔢 Numeri</h2><p class="muted">Memorizza la fila di cifre, poi riscrivila in ordine. Ogni cifra al posto giusto vale un punto.</p></div>
+  <div id="num-setup" class="card">
+    <h3>Tempo per memorizzare</h3>
+    <div id="num-times">
+      <button class="pill num-time" data-t="30">30 secondi</button>
+      <button class="pill num-time sel" data-t="60">60 secondi</button>
+      <button class="pill num-time" data-t="120">120 secondi</button>
+    </div>
+    <h3 style="margin-top:14px">Cifre da ricordare</h3>
+    <div class="center">
+      <button class="btn ghost small" id="num-minus">−</button>
+      <span id="num-digits" style="font-size:30px; font-weight:800; padding:0 14px;">6</span>
+      <button class="btn ghost small" id="num-plus">+</button>
+    </div>
+    <p class="muted center">Livello attuale: <span id="num-level">6</span> cifre. Se le ricordi tutte, il livello sale di 2.</p>
+    <button class="btn block" id="num-start">Inizia l'allenamento</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+  <div id="num-memo" class="card hidden">
+    <div class="timer" id="num-timer">01:00</div>
+    <p class="muted center">Memorizza le cifre. Usa lo schedario mentale o il palazzo della memoria.</p>
+    <div class="bigdigits" id="num-display"></div>
+    <button class="btn block" id="num-finish">Ho finito, vado al richiamo</button>
+  </div>
+  <div id="num-recall" class="card hidden">
+    <h3>Riscrivi le cifre in ordine</h3>
+    <input type="tel" id="num-input" inputmode="numeric" autocomplete="off" placeholder="Es. 48291047…" maxlength="40">
+    <button class="btn block" id="num-check">Controlla</button>
+  </div>
+  <div id="num-result" class="card hidden">
+    <div class="result-score" id="num-score"></div>
+    <div id="num-diff" class="diff"></div>
+    <p class="muted" id="num-note"></p>
+    <button class="btn block" id="num-again">Allena di nuovo</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
+<!-- ================= IMMAGINI ================= -->
+<section id="view-immagini" class="view">
+  <div class="card"><h2>🖼️ Immagini</h2><p class="muted">Memorizza l'ordine delle 8 immagini, poi rimettile in ordine toccandole.</p></div>
+  <div id="imm-setup" class="card">
+    <h3>Tempo per memorizzare</h3>
+    <div id="imm-times">
+      <button class="pill imm-time" data-t="30">30 secondi</button>
+      <button class="pill imm-time sel" data-t="60">60 secondi</button>
+      <button class="pill imm-time" data-t="120">120 secondi</button>
+    </div>
+    <p class="muted">8 immagini da mettere in ordine.</p>
+    <button class="btn block" id="imm-start">Inizia l'allenamento</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+  <div id="imm-memo" class="card hidden">
+    <div class="timer" id="imm-timer">01:00</div>
+    <p class="muted center">Memorizza l'ordine, da 1 a 8.</p>
+    <div class="emoji-grid" id="imm-grid"></div>
+    <button class="btn block" id="imm-finish">Ho finito, vado al richiamo</button>
+  </div>
+  <div id="imm-recall" class="card hidden">
+    <h3>Rimetti le immagini in ordine</h3>
+    <p class="muted">Tocca un'immagine nel vassoio per metterla nel primo posto libero. Tocca un posto pieno per toglierla.</p>
+    <div class="slot-row" id="imm-slots"></div>
+    <div class="tray" id="imm-tray"></div>
+    <button class="btn block" id="imm-check" disabled>Controlla</button>
+  </div>
+  <div id="imm-result" class="card hidden">
+    <div class="result-score" id="imm-score"></div>
+    <div id="imm-diff"></div>
+    <button class="btn block" id="imm-again">Allena di nuovo</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
+<!-- ================= CARTE ================= -->
+<section id="view-carte" class="view">
+  <div class="card"><h2>🃏 Carte</h2><p class="muted">Un mazzo mescolato da memorizzare carta per carta, in ordine. È l'allenamento per il mazzo Mnemonica.</p></div>
+  <div id="car-setup" class="card">
+    <h3>Tempo per memorizzare</h3>
+    <div id="car-times">
+      <button class="pill car-time" data-t="60">60 secondi</button>
+      <button class="pill car-time sel" data-t="120">120 secondi</button>
+      <button class="pill car-time" data-t="300">300 secondi</button>
+    </div>
+    <p class="muted">52 carte, un mazzo intero. Scorri la lista e memorizza l'ordine.</p>
+    <button class="btn block" id="car-start">Inizia l'allenamento</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+  <div id="car-memo" class="card hidden">
+    <div class="timer" id="car-timer">02:00</div>
+    <p class="muted center">Memorizza il mazzo, carta per carta.</p>
+    <div class="deck-list" id="car-list"></div>
+    <button class="btn block" id="car-finish">Ho finito, vado al richiamo</button>
+  </div>
+  <div id="car-recall" class="card hidden">
+    <h3>Ricostruisci il mazzo in ordine</h3>
+    <p class="muted">Tocca le carte nel vassoio: vanno in fila in alto, in ordine. Tocca una carta in fila per toglierla, o usa "Annulla ultima".</p>
+    <div class="seq-bar" id="car-seq"></div>
+    <div class="center"><span id="car-count">0 / 52</span></div>
+    <button class="btn ghost small" id="car-undo">Annulla ultima</button>
+    <div class="card-tray" id="car-tray"></div>
+    <button class="btn block" id="car-check" disabled>Controlla</button>
+  </div>
+  <div id="car-result" class="card hidden">
+    <div class="result-score" id="car-score"></div>
+    <div id="car-diff"></div>
+    <button class="btn block" id="car-again">Allena di nuovo</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
+<!-- ================= PAROLE ================= -->
+<section id="view-parole" class="view">
+  <div class="card"><h2>📝 Parole</h2><p class="muted">Memorizza la lista di 10 parole, poi riscrivila in ordine.</p></div>
+  <div id="par-setup" class="card">
+    <h3>Tempo per memorizzare</h3>
+    <div id="par-times">
+      <button class="pill par-time" data-t="30">30 secondi</button>
+      <button class="pill par-time sel" data-t="60">60 secondi</button>
+      <button class="pill par-time" data-t="120">120 secondi</button>
+    </div>
+    <p class="muted">10 parole da ricordare in ordine.</p>
+    <button class="btn block" id="par-start">Inizia l'allenamento</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+  <div id="par-memo" class="card hidden">
+    <div class="timer" id="par-timer">01:00</div>
+    <p class="muted center">Memorizza le parole, da 1 a 10.</p>
+    <ol class="word-list" id="par-list"></ol>
+    <button class="btn block" id="par-finish">Ho finito, vado al richiamo</button>
+  </div>
+  <div id="par-recall" class="card hidden">
+    <h3>Riscrivi le parole in ordine</h3>
+    <div class="grid-inputs" id="par-inputs"></div>
+    <button class="btn block" id="par-check">Controlla</button>
+  </div>
+  <div id="par-result" class="card hidden">
+    <div class="result-score" id="par-score"></div>
+    <div id="par-diff"></div>
+    <button class="btn block" id="par-again">Allena di nuovo</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
+<!-- ================= NOMI E VOLTI ================= -->
+<section id="view-nomi" class="view">
+  <div class="card"><h2>🙂 Nomi e volti</h2><p class="muted">Memorizza chi è chi: ogni volto ha un nome. Poi riconosci i nomi, un volto alla volta.</p></div>
+  <div id="nom-setup" class="card">
+    <h3>Tempo per memorizzare</h3>
+    <div id="nom-times">
+      <button class="pill nom-time" data-t="30">30 secondi</button>
+      <button class="pill nom-time sel" data-t="60">60 secondi</button>
+      <button class="pill nom-time" data-t="120">120 secondi</button>
+    </div>
+    <p class="muted">6 volti, 6 nomi da associare.</p>
+    <button class="btn block" id="nom-start">Inizia l'allenamento</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+  <div id="nom-memo" class="card hidden">
+    <div class="timer" id="nom-timer">01:00</div>
+    <p class="muted center">Memorizza nome e volto di ognuno.</p>
+    <div class="face-grid" id="nom-grid"></div>
+    <button class="btn block" id="nom-finish">Ho finito, vado al richiamo</button>
+  </div>
+  <div id="nom-recall" class="card hidden">
+    <h3>Di chi è questo volto?</h3>
+    <p class="muted center" id="nom-progress">Volto 1 di 6</p>
+    <div class="center" id="nom-face"></div>
+    <div id="nom-options"></div>
+  </div>
+  <div id="nom-result" class="card hidden">
+    <div class="result-score" id="nom-score"></div>
+    <div id="nom-diff"></div>
+    <button class="btn block" id="nom-again">Allena di nuovo</button>
+    <button class="btn ghost block" data-goto="home">← Torna alla Home</button>
+  </div>
+</section>
+
+<!-- ================= SCHEDARIO ================= -->
+<section id="view-schedario" class="view">
+  <div class="card">
+    <h2>🗂️ Schedario mentale</h2>
+    <p class="muted">Il tuo schedario: un'immagine per ogni numero, dal sistema maggiore. Cerca un numero o una parola, aggiungi o modifica le voci: le modifiche restano salvate sul telefono.</p>
+  </div>
+  <div class="card">
+    <input type="search" id="sch-search" placeholder="Cerca numero o parola… (es. 44, Aurora)" autocomplete="off">
+    <button class="btn small" id="sch-add-btn">+ Aggiungi voce</button>
+    <button class="btn ghost small" id="sch-reset">Ripristina lo schedario di Pietro</button>
+    <div id="sch-add-form" class="hidden" style="margin-top:10px">
+      <input type="tel" id="sch-new-num" inputmode="numeric" placeholder="Numero (es. 101)">
+      <input type="text" id="sch-new-word" placeholder="Parola (es. Sole)">
+      <input type="text" id="sch-new-note" placeholder="Nota (facoltativa)">
+      <button class="btn small" id="sch-add-save">Salva voce</button>
+      <button class="btn ghost small" id="sch-add-cancel">Annulla</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Numeri 00 – 100</h3>
+    <div id="sch-list"></div>
+  </div>
+  <div class="card">
+    <h3>Cifre singole 0 – 9</h3>
+    <div id="sch-singles"></div>
+  </div>
+</section>
+
+<!-- ================= PROGRESSI ================= -->
+<section id="view-progressi" class="view">
+  <div class="card">
+    <h2>📈 Progressi</h2>
+    <p class="muted">I tuoi record e gli ultimi allenamenti. Tutto resta salvato sul telefono.</p>
+  </div>
+  <div class="card"><h3>Record personali</h3><div id="pro-records"></div></div>
+  <div class="card"><h3>Ultimi 10 allenamenti</h3><div id="pro-list"></div>
+    <button class="btn danger small" id="pro-clear">Cancella cronologia</button>
+  </div>
+</section>
+
+<!-- ================= INFO ================= -->
+<section id="view-info" class="view">
+  <div class="card">
+    <h2>ℹ️ Impostazioni e spiegazioni</h2>
+    <p class="muted">Le tre tecniche dei campioni di memoria, spiegate in poche righe.</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn info-tab sel" data-tab="palazzo">Palazzo della memoria</button>
+    <button class="tab-btn info-tab" data-tab="sistema">Sistema maggiore</button>
+    <button class="tab-btn info-tab" data-tab="pao">Metodo PAO</button>
+  </div>
+  <div class="card" id="info-palazzo">
+    <h3>Palazzo della memoria</h3>
+    <p>Scegli un percorso che conosci benissimo, per esempio le stanze di casa tua: ingresso, cucina, salotto, camera da letto, bagno.</p>
+    <p>Per ricordare una lista, appoggia un'immagine su ogni tappa del percorso, in ordine: la prima parola sull'uscio di casa, la seconda sul tavolo della cucina, la terza sul divano, e così via. Per richiamare la lista ti basta ripercorrere il percorso con la mente, tappa dopo tappa, e "vedere" le immagini che hai lasciato lì.</p>
+    <p>Funziona perché la memoria dei luoghi è fortissima: il percorso lo sai già, devi solo riempirlo. Più le immagini sono esagerate, buffe o in movimento, più restano in testa.</p>
+    <p><b>Consiglio:</b> usa sempre lo stesso palazzo per le stesse cose (per esempio casa tua per i numeri) e crea altri palazzi per altre liste.</p>
+  </div>
+  <div class="card hidden" id="info-sistema">
+    <h3>Sistema maggiore — la conversione fonetica</h3>
+    <p>Ogni cifra diventa un suono. Con i suoni costruisci parole, e con le parole immagini. Le vocali non contano: contano solo le consonanti.</p>
+    <table class="conv" id="conv-table"></table>
+    <p><b>Come si usa:</b> per ricordare 44 prendi i suoni di 4 e 4, cioè R-R, e ci costruisci una parola: <b>Aurora</b>. Per 79 prendi 7 e 9, cioè C dura e B: <b>Cubo</b>. Due cifre alla volta diventano un'immagine dello schedario.</p>
+    <p><b>Esempi dal tuo schedario:</b></p>
+    <div id="conv-example"></div>
+    <p class="muted" id="conv-note"></p>
+  </div>
+  <div class="card hidden" id="info-pao">
+    <h3>Metodo PAO — Persona, Azione, Oggetto</h3>
+    <p>Per ricordare le carte (e i numeri a tre cifre), a ogni carta associ tre cose: una <b>persona</b>, un'<b>azione</b> e un <b>oggetto</b>.</p>
+    <p>Esempio: l'asso di picche può essere un calciatore (persona) che calcia (azione) un pallone (oggetto). Ogni carta del mazzo ha la sua persona, la sua azione e il suo oggetto, sempre gli stessi.</p>
+    <p>Per memorizzare tre carte alla volta le unisci in una sola immagine: la persona della prima carta fa l'azione della seconda carta con l'oggetto della terza. Un mazzo di 52 carte diventa così una storia di 18 immagini, una dopo l'altra.</p>
+    <p><b>Consiglio:</b> parti con poche carte e costruisci il tuo PAO un pezzo alla volta. Lo schedario mentale che hai già è la base: quelle immagini possono diventare persone, azioni e oggetti.</p>
+  </div>
+  <div class="card">
+    <h3>Come funziona l'app</h3>
+    <p>Allenamente funziona tutta sul tuo telefono: allenamenti, punteggi, progressi e modifiche allo schedario restano salvati qui, in locale. Niente account, niente internet dopo la prima apertura, niente dati che escono dal telefono.</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="nav-btn active" data-view="home"><span class="ic">🏠</span>Home</button>
+  <button class="nav-btn" data-view="schedario"><span class="ic">🗂️</span>Schedario</button>
+  <button class="nav-btn" data-view="progressi"><span class="ic">📈</span>Progressi</button>
+  <button class="nav-btn" data-view="info"><span class="ic">ℹ️</span>Info</button>
+</nav>
+
+<script>
+"use strict";
+/* ================= DATI INCORPORATI ================= */
+var SCHEDARIO_DEFAULT = {"entries":[{"n":"00","w":"Sasso"},{"n":"01","w":"Seta"},{"n":"02","w":"Sonno"},{"n":"03","w":"Seme"},{"n":"04","w":"Zorro"},{"n":"05","w":"Sole"},{"n":"06","w":"Saggio"},{"n":"07","w":"Sacco"},{"n":"08","w":"Sofà"},{"n":"09","w":"Zappa"},{"n":"10","w":"Tasso"},{"n":"11","w":"Dado"},{"n":"12","w":"Tana"},{"n":"13","w":"Tema"},{"n":"14","w":"Toro"},{"n":"15","note":"Quadro","w":"Tela"},{"n":"16","w":"Doccia"},{"n":"17","w":"Tacco"},{"n":"18","w":"TV"},{"n":"19","w":"Topo"},{"n":"20","w":"Naso"},{"n":"21","w":"Nido"},{"n":"22","w":"Nano"},{"n":"23","w":"Anima"},{"n":"24","w":"Nero"},{"n":"25","w":"Nilo"},{"n":"26","w":"Noce"},{"n":"27","w":"Nico"},{"n":"28","w":"Nave"},{"n":"29","note":"Nuvola","w":"Nube"},{"n":"30","w":"Mazza"},{"n":"31","w":"Matto"},{"n":"32","w":"Mano"},{"n":"33","w":"Mamma"},{"n":"34","w":"Mare"},{"n":"35","w":"Mela"},{"n":"36","w":"Micio"},{"n":"37","w":"Mucca"},{"n":"38","w":"Muffa"},{"n":"39","w":"Mappa"},{"n":"40","w":"Riso"},{"n":"41","w":"Rete"},{"n":"42","w":"Rana"},{"n":"43","w":"Remo"},{"n":"44","w":"Aurora"},{"n":"45","w":"Relè"},{"n":"46","w":"Riccio"},{"n":"47","w":"Ricco"},{"n":"48","w":"Raffo"},{"n":"49","w":"Rapa"},{"n":"50","w":"Lessie"},{"n":"51","w":"Latte"},{"n":"52","w":"Lana"},{"n":"53","note":"coltello","w":"Lama"},{"n":"54","w":"Lira"},{"n":"55","w":"Lola"},{"n":"56","w":"Laccio"},{"n":"57","w":"Lacca"},{"n":"58","w":"Lava"},{"n":"59","w":"Lupo"},{"n":"60","w":"Gesso"},{"n":"61","w":"CD"},{"n":"62","note":"una persona cinese","w":"Cina"},{"n":"63","w":"Cima"},{"n":"64","w":"Cero"},{"n":"65","w":"Cielo"},{"n":"66","w":"Ciccio"},{"n":"67","w":"Cicca"},{"n":"68","note":"di capelli","w":"Ciuffo"},{"n":"69","w":"Jeep"},{"n":"70","w":"Casa"},{"n":"71","w":"Gatto"},{"n":"72","w":"Cane"},{"n":"73","w":"Como"},{"n":"74","w":"Carro"},{"n":"75","w":"Colla"},{"n":"76","w":"Cuccia"},{"n":"77","w":"Cacca"},{"n":"78","w":"Caffè"},{"n":"79","note":"di Rubik","w":"Cubo"},{"n":"80","w":"Vaso"},{"n":"81","w":"Foto"},{"n":"82","w":"Vino"},{"n":"83","w":"Fumo"},{"n":"84","w":"Faro"},{"n":"85","w":"Falò"},{"n":"86","w":"Foggia"},{"n":"87","w":"Foca"},{"n":"88","w":"Fifa"},{"n":"89","w":"Fibbia"},{"n":"90","w":"Pizza"},{"n":"91","w":"Piatto"},{"n":"92","w":"Penna"},{"n":"93","w":"Puma"},{"n":"94","w":"Pera"},{"n":"95","w":"Palla"},{"n":"96","w":"Bici"},{"n":"97","w":"Pacco"},{"n":"98","w":"Baffi"},{"n":"99","w":"Papa"},{"n":"100","w":"Discesa"}],"name":"Schedario Mentale di Pietro","note":"Sistema maggiore (conversione fonetica italiana). 00-99, 100 e cifre singole 0-9.","singles":[{"n":"0","w":"Sci"},{"n":"1","w":"Thè"},{"n":"2","w":"Noé"},{"n":"3","w":"Amo"},{"n":"4","w":"Re"},{"n":"5","w":"Ali"},{"n":"6","w":"Ciao"},{"n":"7","w":"Oca"},{"n":"8","w":"Ufo"},{"n":"9","w":"Bue"}],"version":1};
+var CONVERSIONE = {"name":"Conversione fonetica di Pietro","note":"Sistema maggiore, tabella di Pietro (foto del 2026-12-27). I suoni contano, non le lettere: la C dura vale K, la C dolce vale come in 6.","table":[{"n":"1","sounds":["T","D"]},{"n":"2","sounds":["N","GN"]},{"n":"3","sounds":["M"]},{"n":"4","sounds":["R"]},{"n":"5","sounds":["L","GL"]},{"n":"6","note":"dolci","sounds":["C","G"]},{"n":"7","note":"dure","sounds":["K","G"]},{"n":"8","sounds":["F","V"]},{"n":"9","sounds":["P","B"]},{"n":"0","sounds":["S","Z","SH"]}],"version":1};
+
+var PAROLE = ["casa","cane","sole","luna","libro","tavolo","sedia","porta","finestra","albero","fiore","mare","monte","fiume","lago","ponte","strada","auto","treno","aereo","nave","bicicletta","moto","palla","gatto","topo","lupo","orso","leone","aquila","pesce","uccello","farfalla","ape","ragno","serpente","cavallo","mucca","pecora","maiale","gallina","anatra","rana","lumaca","formica","rosa","tulipano","girasole","quercia","pino","mela","pera","banana","arancia","limone","uva","fragola","ciliegia","pesca","pane","latte","formaggio","pasta","pizza","riso","patata","carota","cipolla","pomodoro","insalata","zuppa","torta","gelato","cioccolato","caffè","tè","birra","vino","acqua","succo","sale","pepe","zucchero","miele","olio","burro","uovo","prosciutto","salame","pollo","manzo","scarpa","maglia","giacca","cappello","guanto","occhiali","orologio","anello","collana","borsa","zaino","valigia","chiave","lucchetto","candela","lampada","specchio","letto","cuscino","coperta","divano","tappeto","tenda","doccia","sapone","asciugamano","spazzolino","dentifricio","shampoo","telefono","computer","tastiera","mouse","schermo","stampante","radio","televisione","chitarra","piano","violino","tamburo","tromba","flauto","pallone","racchetta","rete","canoa","vela","ancora","isola","spiaggia","deserto","foresta","giardino","parco","piazza","chiesa","scuola","ospedale","banca","mercato","negozio","ristorante","albergo","teatro","cinema","museo","biblioteca","stazione","aeroporto","porto","torre","castello","grotta","vulcano","ghiaccio","neve","pioggia","tuono","fulmine","arcobaleno","stella","pianeta","cometa","razzo","satellite","astronauta","medico","maestro","cuoco","pittore","cantante","attore","poeta","soldato","contadino","pescatore","muratore","elettricista","giardiniere","postino","vigile","avvocato","ingegnere","pilota","marinaio","bambino","nonno","zio","cugino","amico","vicino","sposa","re","regina","principe","cavaliere","strega","mago","drago","gigante","fantasma","angelo","diavolo","tesoro","corona","spada","scudo","freccia","arco","corda","catena","scala","fune","martello","chiodo","vite","sega","trapano","forbici","ago","filo","bottone","cerniera","nastro","carta","penna","matita","quaderno","diario","lettera","francobollo","giornale","rivista","fumetto","fiaba","poesia","canzone","danza","gioco","puzzle","dado","scacchi","domino","aquilone","palloncino","lanterna","torcia","ombrello","ventaglio","pettine","rasoio","profumo","crema","armadio","cassetto","mensola","lavandino","forno","frigorifero","lavatrice","aspirapolvere","scopa","secchio","spugna","detersivo","tovaglia","piatto","bicchiere","tazza","cucchiaio","forchetta","coltello","pentola","padella","teglia","vassoio","brocca","zuppiera","insalatiera","caffettiera","bollitore","tostapane","frullatore","bilancia","termometro","calendario","sveglia","cellulare","caricatore","auricolari","cassa","microfono","webcam","router","cavo","batteria","pila","presa","interruttore","fusibile","cacciavite","pinza","metro","livella","vernice","pennello","rullo","cemento","mattoni","legno","vetro","plastica","ferro","acciaio","rame","oro","argento","diamante","rubino","smeraldo","perla","corallo","ambra","seta","cotone","lana","lino","velluto","pelle","gomma","cartone","inchiostro","colla","graffetta","puntina","elastico","spago","lenzuolo","federa","trapunta","accappatoio","pigiama","calzini","mutande","cintura","cravatta","sciarpa","cappotto","impermeabile","stivale","sandalo","ciabatta","pantofole","tuta","felpa","camicia","pantaloni","gonna","vestito","abito","costume","uniforme","casco","maschera","pinne","boccaglio","salvagente","ombrellone","sdraio","bandana","foulard","orecchini","braccialetto","borsetta","portafoglio","portachiavi","agenda","biglietto","passaporto","patente","tessera","abbonamento","ricevuta","fattura","scontrino","moneta","banconota","bancomat","assegno","libretto","conto","mutuo","prestito","tasse","stipendio","pensione","regalo","sorpresa","auguri","festa","compleanno","matrimonio","battesimo","laurea","diploma","esame","voto","promozione","lezione","compiti","interrogazione","ricreazione","mensa","palestra","campo","piscina","stadio","arena","circo","zoo","acquario","giostra","altalena","scivolo","dondolo","panchina","fontana","statua","monumento","obelisco","colonna","cupola","campanile","tempio","altare","organo","coro","navata","cripta","sacrestia","chiostro","abbazia","convento","eremo","cappella","santuario","pellegrino","frate","suora","prete","vescovo","papa","cardinale","santo","martire","apostolo","profeta","sirena","ninfa","unicorno","pegaso","fenice","grifone","idra","minotauro","centauro","fauno","gnomo","fata","elfo","orco","troll","vampiro","zombie","mummia","scheletro","teschio","spettro","atleta","maratoneta","velocista","nuotatore","pallavolista","cestista","calciatore","portiere","attaccante","difensore","centrocampista","allenatore","arbitro","tifoso","tribuna","spalto","gradinata","sipario","palcoscenico","camerino","trucco","parrucco","scenografia","regia","copione","monologo","dialogo","strofa","ritornello","assolo","duetto","trio","quartetto","orchestra","banda","fanfara","solista","tenore","soprano","contralto","baritono","basso","falsetto","vibrato","plettro","bacchetta","leggio","spartito","pentagramma","nota","accordo","arpeggio","ritmo","tempo","battuta","pausa","silenzio","forte","crescendo","allegro","andante","adagio","largo","presto","vivace","moderato","lento","applauso","fischio","replica","concerto","recital","festival","rassegna","mostra","asta","galleria","collezione","collezionista","mercante","antiquario","restauratore","critico","curatore","direttore","mecenate","sponsor","finanziamento","contributo","premio","medaglia","trofeo","coppa","targa","attestato","certificato","dottorato","master","abilitazione","licenza","permesso","autorizzazione","visto","documento","estratto","copia","originale","fotocopia","scansione","stampa","bozza","minuta","verbale","atto","contratto","patto","intesa","convenzione","trattato","protocollo","decreto","legge","articolo","comma","allegato","appendice","postilla","commento","grammatica","sintassi","morfologia","fonetica","ortografia","lessico","vocabolario","dizionario","enciclopedia","atlante","mappa","cartina","pianta","planimetria","modello","prototipo","campione","esemplare","pezzo","frammento","reperto","manufatto","utensile","attrezzo","strumento","congegno","dispositivo","apparecchio","macchina","motore","ingranaggio","cinghia","puleggia","leva","manovella","pulsante","selettore","manopola","quadrante","lancetta","taratura","misurazione","sondaggio","analisi","prova","collaudo","verifica","controllo","ispezione","revisione","perizia","stima","valutazione","giudizio","verdetto","sentenza","arbitrato","mediazione","transazione","alleanza","coalizione","federazione","unione","lega","associazione","cooperativa","consorzio","fondazione","ente","istituto","agenzia","ufficio","sportello","filiale","sede","rappresentanza","ambasciata","consolato","missione","commissione","comitato","consiglio","giunta","assemblea","parlamento","senato","camera","congresso","governo","ministero","dipartimento","direzione","prefettura","questura","commissariato","caserma","distretto","presidio","guarnigione","reparto","brigata","reggimento","battaglione","compagnia","plotone","squadra","sentinella","vedetta","pattuglia","ronda","scorta","convoglio","carovana","processione","sfilata","parata","corteo","manifestazione","sciopero","marcia","cammino","esodo","migrazione","esilio","rimpatrio","asilo","rifugio","accoglienza","convivenza","integrazione","dottrina","dogma","credo","eresia","scisma","riforma","concilio","sinodo","conclave","conferenza","convegno","simposio","dibattito","seminario","laboratorio","stage","tirocinio","noviziato","ordinazione","consacrazione","incoronazione","elezione","nomina","sorteggio","estrazione","lotteria","tombola","bingo","roulette","poker","blackjack","baccarat","canasta","briscola","tressette","asso","fante","jolly","mazzo","seme","picche","cuori","quadri","fiori","mano","giro","turno","puntata","rilancio","bluff","chip","banco","croupier","mazziere","tallone","scarto","tris","full","colore","coppia","scommessa","quota","vincita","perdita","pareggio","raddoppio","strategia","tattica","mossa","apertura","difesa","attacco","pressing","fuorigioco","rigore","punizione","corner","rimessa","fallo","ammonizione","espulsione","squalifica","diffida","multa","penalità","sanzione","provvedimento","ordinanza","ingiunzione","precetto","esecuzione","pignoramento","sequestro","confisca","requisizione","esproprio","ipoteca","pegno","garanzia","cauzione","caparra","anticipo","acconto","saldo","rata","scadenza","morosità","insolvenza","fallimento","concordato","liquidazione","curatela","risanamento","fusione","acquisizione","holding","multinazionale","venture","influencer","giornalista","reporter","inviato","redattore","editore","stampatore","libraio","bibliotecario","archivista","archeologo","storico","filosofo","teologo","sociologo","psicologo","psichiatra","neurologo","cardiologo","oncologo","pediatra","ginecologo","oculista","dentista","ortopedico","dermatologo","allergologo","endocrinologo","nefrologo","urologo","geriatra","fisiatra","radiologo","anestesista","chirurgo","infermiere","ostetrica","fisioterapista","logopedista","dietista","nutrizionista","farmacista","veterinario","biologo","chimico","fisico","matematico","astronomo","geologo","meteorologo","oceanografo","botanico","zoologo","ecologo","antropologo","etnologo","paleontologo"];
+var NOMI = ["Marco","Luca","Anna","Giulia","Paolo","Sara","Matteo","Elena","Davide","Chiara","Simone","Laura","Andrea","Francesca","Giovanni","Martina","Alessandro","Valentina","Stefano","Roberta","Fabio","Silvia","Nicola","Alessia","Roberto","Federica","Giuseppe","Elisa","Antonio","Marta","Francesco","Ilaria","Daniele","Cristina","Riccardo","Paola","Emanuele","Serena","Lorenzo","Beatrice"];
+var EMOJI = ["🐶","🐱","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐔","🐧","🦄","🐝","🦋","🐢","🐙","🦀","🐬","🐳","🐊","🐍","🦖","🐘","🦒","🐎","🦌","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🍒","🍑","🥭","🍍","🥝","🍅","🥑","🥕","🌽","🌶️","🥔","🍞","🥐","🧀","🥚","🍕","🍔","🍟","🌭","🍩","🍪","🎂","🍫","☕","⚽","🏀","🎾","🏐","🎱","🎯","🎳","🎮","🎲","🧩","🎈","🎁","🚗","🚕","🚙","🚌","🚎","🏎️","🚓","🚑","🚒","🚐","🛻","🚚","🚛","🚜","🏍️","🛵","🚲","🛴","🚁","✈️","🚀","🛸","⛵","🚤","🛥️","⚓","🌈","☀️","🌙","⭐","🔥","💧","🌊","❄️","🌸","🌹","🌻","🌷","🍀","🌵","🌴","🎄","🎃","🎋","🎍","🎎","🎏","🎐","🎑","🧧","🎀","🎗️","🎟️","🎫","🎭","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🎷","🎺","🎸","🎻","📚","📖","✏️","🖊️","📏","✂️","🔑","🔒","🔨","🔧","🔩","⚙️","🧲","🔬","🔭","📡","💡","🔦","🕯️","🧯","🛢️","💰","💎","💍","👑","🎩","🎓","🧢","👓","🕶️","🥽","🥼","🦺","👔","👕","👖","🧣","🧤","🧥","🧦","👗","👙","👚","👛","👜","👝","🎒","👞","👟","🥾","🥿","👠","👡","🩴","👢","💄","💅","🧴","🧼","🧽","🪒","🧹","🧺","🧻","🚽","🚰","🚿","🛁","🛀","🧷","🪡","🧵","🪢","🪓","🔪","🗡️","⚔️","🛡️","🔫","🏹","🧨","💣","🔮","📿","🧿","💈","⚗️","🕳️","💊","💉","🩸","🧬","🦠","🧫","🧪","🌡️"];
+
+/* ================= AIUTI ================= */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pickN(arr,n){ return shuffle(arr).slice(0,n); }
+function norm(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); }
+function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+function fmtData(ts){ var d=new Date(ts); return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}); }
+
+/* ================= MEMORIA LOCALE ================= */
+var LS_STORICO="allenamente_storico";
+var LS_LIVELLO="allenamente_livello_numeri";
+var LS_SCH="allenamente_schedario";
+function getStorico(){ try{ return JSON.parse(localStorage.getItem(LS_STORICO)||"[]"); }catch(e){ return []; } }
+function saveResult(disc,punti,totale,livello){
+  var st=getStorico();
+  st.push({d:disc, data:Date.now(), punti:punti, totale:totale, livello:livello||null});
+  if(st.length>200) st=st.slice(-200);
+  try{ localStorage.setItem(LS_STORICO, JSON.stringify(st)); }catch(e){}
+}
+function recordDisc(disc){
+  var best=null;
+  getStorico().forEach(function(r){ if(r.d===disc && (best===null || r.punti>best)) best=r.punti; });
+  return best;
+}
+function ultimoDisc(disc){
+  var st=getStorico().filter(function(r){ return r.d===disc; });
+  return st.length? st[st.length-1] : null;
+}
+function getLivelloNumeri(){ var v=parseInt(localStorage.getItem(LS_LIVELLO)||"6",10); return isNaN(v)?6:v; }
+function setLivelloNumeri(v){ try{ localStorage.setItem(LS_LIVELLO, String(v)); }catch(e){} }
+
+/* ================= ROUTER ================= */
+var timerId=null;
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
+function startTimer(sec, dispEl, onEnd){
+  stopTimer();
+  var end=Date.now()+sec*1000;
+  function tick(){
+    var left=Math.max(0, Math.round((end-Date.now())/1000));
+    dispEl.textContent=fmtTime(left);
+    dispEl.classList.toggle("low", left<=10);
+    if(left<=0){ stopTimer(); onEnd(); }
+  }
+  tick();
+  timerId=setInterval(tick, 250);
+}
+var DISCIPLINE=[
+  {id:"numeri", icon:"🔢", nome:"Numeri", desc:"Una fila di cifre da memorizzare e riscrivere in ordine."},
+  {id:"immagini", icon:"🖼️", nome:"Immagini", desc:"8 immagini da rimettere nell'ordine giusto."},
+  {id:"carte", icon:"🃏", nome:"Carte", desc:"Un mazzo mescolato da memorizzare carta per carta."},
+  {id:"parole", icon:"📝", nome:"Parole", desc:"10 parole da memorizzare e riscrivere in ordine."},
+  {id:"nomi", icon:"🙂", nome:"Nomi e volti", desc:"Associa ogni nome al volto giusto."}
+];
+function showView(name){
+  stopTimer();
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  var view=$("view-"+name);
+  if(view) view.classList.add("active");
+  document.querySelectorAll("nav .nav-btn").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-view")===name || (name!=="home" && name!=="schedario" && name!=="progressi" && name!=="info" && b.getAttribute("data-view")==="home"));
+  });
+  window.scrollTo(0,0);
+  if(name==="home") renderHome();
+  if(name==="schedario") renderSchedario();
+  if(name==="progressi") renderProgressi();
+}
+function renderHome(){
+  var box=$("home-cards"); box.innerHTML="";
+  DISCIPLINE.forEach(function(d){
+    var rec=recordDisc(d.id), ult=ultimoDisc(d.id);
+    var card=el("div","disc");
+    card.innerHTML='<div class="emoji">'+d.icon+'</div><div class="body"><h2>'+d.nome+'</h2><p>'+d.desc+'</p><div class="stats">'+
+      'Record: '+(rec===null?"—":rec)+
+      ' &nbsp;·&nbsp; Ultimo: '+(ult? ult.punti+(ult.totale?" / "+ult.totale:"") : "—")+
+      '</div></div><div class="go">›</div>';
+    card.addEventListener("click", function(){ openDisc(d.id); });
+    box.appendChild(card);
+  });
+}
+function openDisc(id){
+  showView(id);
+  if(id==="numeri") numSetup();
+  if(id==="immagini") immSetup();
+  if(id==="carte") carSetup();
+  if(id==="parole") parSetup();
+  if(id==="nomi") nomSetup();
+}
+function showStage(prefix, stage){
+  ["setup","memo","recall","result"].forEach(function(s){
+    var n=$(prefix+"-"+s); if(n) n.classList.toggle("hidden", s!==stage);
+  });
+}
+function bindPills(containerId, cls){
+  var box=$(containerId); if(!box) return;
+  box.querySelectorAll("."+cls).forEach(function(b){
+    b.addEventListener("click", function(){
+      box.querySelectorAll("."+cls).forEach(function(x){ x.classList.remove("sel"); });
+      b.classList.add("sel");
+    });
+  });
+}
+function selTime(containerId, cls, def){
+  var box=$(containerId); if(!box) return def;
+  var s=box.querySelector("."+cls+".sel");
+  return s? parseInt(s.getAttribute("data-t"),10) : def;
+}
+document.querySelectorAll("nav .nav-btn").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-goto")); });
+});
+$("home-info").addEventListener("click", function(){ showView("info"); });
+
+/* ================= NUMERI ================= */
+var numTarget="", numDigits=6, numTime=60;
+function numSetup(){
+  showStage("num","setup");
+  numDigits=getLivelloNumeri();
+  $("num-digits").textContent=numDigits;
+  $("num-level").textContent=numDigits;
+}
+function numStart(){
+  numTime=selTime("num-times","num-time",60);
+  numTarget="";
+  for(var i=0;i<numDigits;i++) numTarget+=Math.floor(Math.random()*10);
+  var disp=$("num-display"); disp.textContent="";
+  for(var g=0; g<numTarget.length; g+=4){
+    var sp=el("span",null,numTarget.slice(g,g+4));
+    sp.style.marginRight="10px"; disp.appendChild(sp);
+  }
+  showStage("num","memo");
+  startTimer(numTime, $("num-timer"), function(){ numRecall(); });
+}
+function numRecall(){
+  stopTimer();
+  $("num-input").value="";
+  showStage("num","recall");
+  setTimeout(function(){ $("num-input").focus(); }, 50);
+}
+function numCheck(){
+  var inp=$("num-input").value.replace(/\D/g,"");
+  var tot=numTarget.length, punti=0, html="";
+  for(var i=0;i<tot;i++){
+    var ok = inp[i]===numTarget[i];
+    if(ok) punti++;
+    html+='<span class="'+(ok?"ok":"ko")+'">'+numTarget[i]+'</span>';
+    if(inp[i]!==undefined && inp[i]!==numTarget[i]) html+='<span class="ko" style="font-size:12px">('+ (inp[i]||"–") +')</span>';
+    html+=" ";
+  }
+  $("num-score").innerHTML=punti+'<small> / '+tot+'</small>';
+  $("num-diff").innerHTML="<p>Numero giusto: "+html+"</p><p class='muted'>Tra parentesi quello che hai scritto tu, dove è diverso.</p>";
+  var note="";
+  if(punti===tot){
+    var nl=Math.min(40, numDigits+2);
+    setLivelloNumeri(nl);
+    note="Perfetto! Il livello sale a "+nl+" cifre.";
+  } else if(punti>=Math.ceil(tot*0.7)) {
+    note="Ottimo, ci sei quasi. Il livello resta a "+numDigits+" cifre.";
+  } else {
+    note="Riprova: usa lo schedario mentale o il palazzo della memoria per fissare le cifre.";
+  }
+  $("num-note").textContent=note;
+  saveResult("numeri", punti, tot, numDigits);
+  showStage("num","result");
+}
+$("num-minus").addEventListener("click", function(){ numDigits=Math.max(4,numDigits-1); $("num-digits").textContent=numDigits; $("num-level").textContent=numDigits; });
+$("num-plus").addEventListener("click", function(){ numDigits=Math.min(40,numDigits+1); $("num-digits").textContent=numDigits; $("num-level").textContent=numDigits; });
+$("num-start").addEventListener("click", numStart);
+$("num-finish").addEventListener("click", numRecall);
+$("num-check").addEventListener("click", numCheck);
+$("num-input").addEventListener("keydown", function(e){ if(e.key==="Enter") numCheck(); });
+$("num-again").addEventListener("click", function(){ numSetup(); });
+
+/* ================= IMMAGINI ================= */
+var immTarget=[], immTime=60, immSlots=[], immTray=[];
+function immSetup(){ showStage("imm","setup"); }
+function immStart(){
+  immTime=selTime("imm-times","imm-time",60);
+  immTarget=pickN(EMOJI,8);
+  var grid=$("imm-grid"); grid.innerHTML="";
+  immTarget.forEach(function(e,i){
+    var c=el("div","emoji-cell"); c.innerHTML='<div>'+e+'</div><div class="pos">'+(i+1)+'</div>';
+    grid.appendChild(c);
+  });
+  showStage("imm","memo");
+  startTimer(immTime, $("imm-timer"), function(){ immRecall(); });
+}
+function immRecall(){
+  stopTimer();
+  immSlots=[null,null,null,null,null,null,null,null];
+  immTray=shuffle(immTarget).map(function(e){ return {e:e, used:false}; });
+  renderImmRecall();
+  showStage("imm","recall");
+}
+function renderImmRecall(){
+  var slots=$("imm-slots"); slots.innerHTML="";
+  immSlots.forEach(function(v,i){
+    var s=el("div","slot"+(v?" filled":""));
+    s.innerHTML='<div>'+(v||"")+'</div><div class="pos">'+(i+1)+'</div>';
+    s.addEventListener("click", function(){
+      if(!immSlots[i]) return;
+      var t=immTray.find(function(x){ return x.e===immSlots[i]; });
+      if(t) t.used=false;
+      immSlots[i]=null; renderImmRecall();
+    });
+    slots.appendChild(s);
+  });
+  var tray=$("imm-tray"); tray.innerHTML="";
+  immTray.forEach(function(t){
+    var d=el("div","t"+(t.used?" used":""), t.e);
+    d.addEventListener("click", function(){
+      if(t.used) return;
+      var idx=immSlots.indexOf(null);
+      if(idx===-1) return;
+      immSlots[idx]=t.e; t.used=true; renderImmRecall();
+    });
+    tray.appendChild(d);
+  });
+  $("imm-check").disabled = immSlots.indexOf(null)!==-1;
+}
+function immCheck(){
+  var punti=0, html='<div class="emoji-grid">';
+  for(var i=0;i<8;i++){
+    var ok=immSlots[i]===immTarget[i]; if(ok) punti++;
+    html+='<div class="emoji-cell" style="'+(ok?"border-color:var(--green)":"border-color:var(--red)")+'"><div>'+immTarget[i]+'</div><div class="pos">'+(i+1)+' '+(ok?"✓":"· tu: "+(immSlots[i]||"–"))+'</div></div>';
+  }
+  html+='</div>';
+  $("imm-score").innerHTML=punti+'<small> / 8</small>';
+  $("imm-diff").innerHTML=html;
+  saveResult("immagini", punti, 8, null);
+  showStage("imm","result");
+}
+$("imm-start").addEventListener("click", immStart);
+$("imm-finish").addEventListener("click", immRecall);
+$("imm-check").addEventListener("click", immCheck);
+$("imm-again").addEventListener("click", function(){ immSetup(); });
+
+/* ================= CARTE ================= */
+var SUITS=[{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
+var RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+function buildDeck(){
+  var d=[];
+  SUITS.forEach(function(su){ RANKS.forEach(function(r){ d.push({r:r, s:su.s, red:su.red}); }); });
+  return d;
+}
+function cardKey(c){ return c.r+c.s; }
+function cardHTML(c, cls){
+  return '<div class="pcard '+(c.red?"red ":"")+(cls||"mini")+'"><span class="r">'+c.r+'</span><span class="s">'+c.s+'</span></div>';
+}
+var carTarget=[], carTime=120, carSeq=[], carTray=[];
+function carSetup(){ showStage("car","setup"); }
+function carStart(){
+  carTime=selTime("car-times","car-time",120);
+  carTarget=shuffle(buildDeck());
+  var list=$("car-list"); list.innerHTML="";
+  carTarget.forEach(function(c,i){
+    var row=el("div","deck-row");
+    row.innerHTML='<span class="n">'+(i+1)+'.</span>'+cardHTML(c,"mini")+'<span>'+c.r+' di '+({ "♠":"picche","♥":"cuori","♦":"quadri","♣":"fiori" }[c.s])+'</span>';
+    list.appendChild(row);
+  });
+  showStage("car","memo");
+  startTimer(carTime, $("car-timer"), function(){ carRecall(); });
+}
+function carRecall(){
+  stopTimer();
+  carSeq=[];
+  carTray=shuffle(carTarget);
+  renderCarRecall();
+  showStage("car","recall");
+}
+function renderCarRecall(){
+  var seq=$("car-seq"); seq.innerHTML="";
+  carSeq.forEach(function(c,i){
+    var w=el("span",null); w.innerHTML=cardHTML(c,"small");
+    w.style.cursor="pointer"; w.title="Tocca per togliere";
+    w.addEventListener("click", function(){ carSeq.splice(i,1); renderCarRecall(); });
+    seq.appendChild(w);
+  });
+  $("car-count").textContent=carSeq.length+" / 52";
+  var tray=$("car-tray"); tray.innerHTML="";
+  carTray.forEach(function(c){
+    var inSeq=carSeq.some(function(x){ return cardKey(x)===cardKey(c); });
+    if(inSeq) return;
+    var w=el("span",null); w.innerHTML=cardHTML(c,"small");
+    w.style.cursor="pointer";
+    w.addEventListener("click", function(){ if(carSeq.length<52){ carSeq.push(c); renderCarRecall(); } });
+    tray.appendChild(w);
+  });
+  $("car-check").disabled = carSeq.length!==52;
+}
+function carCheck(){
+  var punti=0, rows="";
+  for(var i=0;i<52;i++){
+    var ok=cardKey(carSeq[i])===cardKey(carTarget[i]); if(ok) punti++;
+    rows+='<div class="deck-row"><span class="n">'+(i+1)+'.</span>'+cardHTML(carTarget[i],"small")+'<span class="'+(ok?"ok":"ko")+'">'+(ok?"✓ giusta":"✗ tu: "+carSeq[i].r+carSeq[i].s)+'</span></div>';
+  }
+  $("car-score").innerHTML=punti+'<small> / 52</small>';
+  $("car-diff").innerHTML='<p class="muted">Confronto posizione per posizione (scorri):</p><div class="deck-list" style="max-height:38vh">'+rows+'</div>';
+  saveResult("carte", punti, 52, null);
+  showStage("car","result");
+}
+$("car-start").addEventListener("click", carStart);
+$("car-finish").addEventListener("click", carRecall);
+$("car-undo").addEventListener("click", function(){ carSeq.pop(); renderCarRecall(); });
+$("car-check").addEventListener("click", carCheck);
+$("car-again").addEventListener("click", function(){ carSetup(); });
+
+/* ================= PAROLE ================= */
+var parTarget=[], parTime=60;
+function parSetup(){ showStage("par","setup"); }
+function parStart(){
+  parTime=selTime("par-times","par-time",60);
+  parTarget=pickN(PAROLE,10);
+  var list=$("par-list"); list.innerHTML="";
+  parTarget.forEach(function(w){
+    var li=el("li",null); li.innerHTML='<span class="n"></span><span>'+w+'</span>';
+    list.appendChild(li);
+  });
+  Array.prototype.forEach.call(list.children, function(li,i){ li.querySelector(".n").textContent=(i+1)+"."; });
+  showStage("par","memo");
+  startTimer(parTime, $("par-timer"), function(){ parRecall(); });
+}
+function parRecall(){
+  stopTimer();
+  var box=$("par-inputs"); box.innerHTML="";
+  for(var i=0;i<10;i++){
+    var inp=document.createElement("input");
+    inp.type="text"; inp.placeholder=(i+1)+". parola"; inp.autocomplete="off";
+    box.appendChild(inp);
+  }
+  showStage("par","recall");
+}
+function parCheck(){
+  var inputs=$("par-inputs").querySelectorAll("input");
+  var punti=0, html='<ol class="word-list">';
+  for(var i=0;i<10;i++){
+    var mine=norm(inputs[i].value), ok=mine===norm(parTarget[i]);
+    if(ok) punti++;
+    html+='<li><span class="n">'+(i+1)+'.</span><span class="'+(ok?"ok":"ko")+'">'+parTarget[i]+'</span>'+(ok?"":'<span class="muted"> — tu: '+(inputs[i].value.trim()||"–")+'</span>')+'</li>';
+  }
+  html+='</ol>';
+  $("par-score").innerHTML=punti+'<small> / 10</small>';
+  $("par-diff").innerHTML=html;
+  saveResult("parole", punti, 10, null);
+  showStage("par","result");
+}
+$("par-start").addEventListener("click", parStart);
+$("par-finish").addEventListener("click", parRecall);
+$("par-check").addEventListener("click", parCheck);
+$("par-again").addEventListener("click", function(){ parSetup(); });
+
+/* ================= NOMI E VOLTI ================= */
+var FACE_COLORS=["#c0392b","#2471a3","#229954","#7d3c98","#b7950b","#d35400","#148f77","#2e4053"];
+var nomFaces=[], nomOrder=[], nomIdx=0, nomPunti=0, nomRisposte=[];
+function nomSetup(){ showStage("nom","setup"); }
+function nomStart(){
+  var time=selTime("nom-times","nom-time",60);
+  var nomi=pickN(NOMI,6);
+  var colors=shuffle(FACE_COLORS).slice(0,6);
+  nomFaces=nomi.map(function(n,i){
+    return {nome:n, iniziali:n.slice(0,2).toUpperCase(), colore:colors[i]};
+  });
+  var grid=$("nom-grid"); grid.innerHTML="";
+  nomFaces.forEach(function(f){
+    var c=el("div","face-card");
+    c.innerHTML='<div class="face-circle" style="background:'+f.colore+'">'+f.iniziali+'</div><div class="nm">'+f.nome+'</div>';
+    grid.appendChild(c);
+  });
+  showStage("nom","memo");
+  startTimer(time, $("nom-timer"), function(){ nomRecall(); });
+}
+function nomRecall(){
+  stopTimer();
+  nomOrder=shuffle(nomFaces);
+  nomIdx=0; nomPunti=0; nomRisposte=[];
+  nomRound();
+  showStage("nom","recall");
+}
+function nomRound(){
+  var f=nomOrder[nomIdx];
+  $("nom-progress").textContent="Volto "+(nomIdx+1)+" di 6";
+  var face=$("nom-face");
+  face.innerHTML='<div class="face-circle face-big" style="background:'+f.colore+'">'+f.iniziali+'</div>';
+  var others=shuffle(NOMI.filter(function(n){ return n!==f.nome; })).slice(0,3);
+  var opts=shuffle([f.nome].concat(others));
+  var box=$("nom-options"); box.innerHTML="";
+  opts.forEach(function(n){
+    var b=el("button","opt-btn",n);
+    b.addEventListener("click", function(){
+      var ok = n===f.nome;
+      if(ok) nomPunti++;
+      nomRisposte.push({faccia:f, scelto:n, ok:ok});
+      nomIdx++;
+      if(nomIdx<6) nomRound(); else nomResult();
+    });
+    box.appendChild(b);
+  });
+}
+function nomResult(){
+  $("nom-score").innerHTML=nomPunti+'<small> / 6</small>';
+  var html='<div class="face-grid">';
+  nomRisposte.forEach(function(r){
+    html+='<div class="face-card"><div class="face-circle" style="background:'+r.faccia.colore+'">'+r.faccia.iniziali+'</div><div class="nm">'+r.faccia.nome+'</div><div class="'+(r.ok?"ok":"ko")+'">'+(r.ok?"✓ giusta":"✗ tu: "+r.scelto)+'</div></div>';
+  });
+  html+='</div>';
+  $("nom-diff").innerHTML=html;
+  saveResult("nomi", nomPunti, 6, null);
+  showStage("nom","result");
+}
+$("nom-start").addEventListener("click", nomStart);
+$("nom-finish").addEventListener("click", nomRecall);
+$("nom-again").addEventListener("click", function(){ nomSetup(); });
+
+/* ================= SCHEDARIO MENTALE ================= */
+function getSchStore(){
+  try{ return JSON.parse(localStorage.getItem(LS_SCH)||'{"overrides":{},"extra":[]}'); }
+  catch(e){ return {overrides:{}, extra:[]}; }
+}
+function setSchStore(s){ try{ localStorage.setItem(LS_SCH, JSON.stringify(s)); }catch(e){} }
+function schEffective(){
+  var store=getSchStore();
+  var entries=SCHEDARIO_DEFAULT.entries.map(function(e){
+    if(Object.prototype.hasOwnProperty.call(store.overrides, e.n)){
+      var o=store.overrides[e.n];
+      return o? {n:e.n, w:o.w, note:o.note||null, mod:true} : null;
+    }
+    return {n:e.n, w:e.w, note:e.note||null};
+  }).filter(Boolean);
+  var singles=SCHEDARIO_DEFAULT.singles.map(function(e){
+    if(Object.prototype.hasOwnProperty.call(store.overrides, e.n)){
+      var o=store.overrides[e.n];
+      return o? {n:e.n, w:o.w, note:o.note||null, mod:true} : null;
+    }
+    return {n:e.n, w:e.w, note:e.note||null};
+  }).filter(Boolean);
+  var extra=(store.extra||[]).slice();
+  extra.sort(function(a,b){ var na=parseFloat(a.n), nb=parseFloat(b.n); return (isNaN(na)?1e9:na)-(isNaN(nb)?1e9:nb); });
+  return {entries:entries.concat(extra.map(function(e){ return {n:e.n, w:e.w, note:e.note||null, mod:true, extra:true}; })), singles:singles};
+}
+function schRowHTML(e){
+  var row=el("div","sch-row");
+  var num=el("div","num", e.n);
+  var w=el("div","w", e.w + (e.mod?" ★":""));
+  if(e.note){ var sm=el("small",null,e.note); w.appendChild(sm); }
+  var btn=el("button","btn ghost small edit","Modifica");
+  btn.addEventListener("click", function(){ schEditRow(row, e); });
+  row.appendChild(num); row.appendChild(w); row.appendChild(btn);
+  return row;
+}
+function schEditRow(row, e){
+  row.innerHTML="";
+  var box=el("div","sch-edit"); box.style.flex="1";
+  var inW=document.createElement("input"); inW.type="text"; inW.value=e.w; inW.placeholder="Parola";
+  var inN=document.createElement("input"); inN.type="text"; inN.value=e.note||""; inN.placeholder="Nota (facoltativa)";
+  box.appendChild(inW); box.appendChild(inN);
+  var save=el("button","btn small","Salva");
+  save.addEventListener("click", function(){
+    var w=inW.value.trim();
+    if(!w){ alert("Scrivi una parola."); return; }
+    var store=getSchStore();
+    store.overrides[e.n]={w:w, note:inN.value.trim()||null};
+    setSchStore(store); renderSchedario();
+  });
+  var del=el("button","btn danger small","Elimina");
+  del.addEventListener("click", function(){
+    if(!confirm("Eliminare la voce "+e.n+" ("+e.w+")?")) return;
+    var store=getSchStore();
+    if(e.extra){ store.extra=(store.extra||[]).filter(function(x){ return x.n!==e.n; }); }
+    else { store.overrides[e.n]=null; }
+    setSchStore(store); renderSchedario();
+  });
+  var ann=el("button","btn ghost small","Annulla");
+  ann.addEventListener("click", function(){ renderSchedario(); });
+  row.appendChild(box);
+  var btns=el("div",null); btns.appendChild(save); btns.appendChild(del); btns.appendChild(ann);
+  row.appendChild(btns);
+  inW.focus();
+}
+function renderSchedario(){
+  var q=norm($("sch-search").value);
+  var data=schEffective();
+  function match(e){
+    if(!q) return true;
+    return e.n.indexOf(q)!==-1 || norm(e.w).indexOf(q)!==-1 || norm(e.note||"").indexOf(q)!==-1;
+  }
+  var list=$("sch-list"); list.innerHTML="";
+  var found=0;
+  data.entries.filter(match).forEach(function(e){ list.appendChild(schRowHTML(e)); found++; });
+  if(!found) list.innerHTML='<p class="muted">Nessuna voce trovata.</p>';
+  var sing=$("sch-singles"); sing.innerHTML="";
+  var foundS=0;
+  data.singles.filter(match).forEach(function(e){ sing.appendChild(schRowHTML(e)); foundS++; });
+  if(!foundS) sing.innerHTML='<p class="muted">Nessuna voce trovata.</p>';
+}
+$("sch-search").addEventListener("input", renderSchedario);
+$("sch-add-btn").addEventListener("click", function(){
+  $("sch-add-form").classList.remove("hidden");
+  $("sch-new-num").focus();
+});
+$("sch-add-cancel").addEventListener("click", function(){
+  $("sch-add-form").classList.add("hidden");
+  $("sch-new-num").value=""; $("sch-new-word").value=""; $("sch-new-note").value="";
+});
+$("sch-add-save").addEventListener("click", function(){
+  var n=$("sch-new-num").value.trim();
+  var w=$("sch-new-word").value.trim();
+  var note=$("sch-new-note").value.trim()||null;
+  if(!n || !w){ alert("Scrivi numero e parola."); return; }
+  var data=schEffective();
+  var exists=data.entries.some(function(e){ return e.n===n; }) || data.singles.some(function(e){ return e.n===n; });
+  if(exists){ alert("Il numero "+n+" esiste già: usa Modifica sulla voce."); return; }
+  var store=getSchStore();
+  store.extra.push({n:n, w:w, note:note});
+  setSchStore(store);
+  $("sch-add-form").classList.add("hidden");
+  $("sch-new-num").value=""; $("sch-new-word").value=""; $("sch-new-note").value="";
+  renderSchedario();
+});
+$("sch-reset").addEventListener("click", function(){
+  if(!confirm("Tornare allo schedario originale di Pietro? Le modifiche e le voci aggiunte andranno perse.")) return;
+  try{ localStorage.removeItem(LS_SCH); }catch(e){}
+  renderSchedario();
+});
+
+/* ================= PROGRESSI ================= */
+function renderProgressi(){
+  var rec=$("pro-records"); rec.innerHTML="";
+  DISCIPLINE.forEach(function(d){
+    var r=recordDisc(d.id), ult=ultimoDisc(d.id);
+    var row=el("div","rec-row");
+    row.innerHTML='<span>'+d.icon+' '+d.nome+'</span><span>Record: <b>'+(r===null?"—":r)+'</b>'+(ult?' &nbsp;·&nbsp; ultimo: '+ult.punti+(ult.totale?" / "+ult.totale:""):"")+'</span>';
+    rec.appendChild(row);
+  });
+  var list=$("pro-list"); list.innerHTML="";
+  var st=getStorico().slice(-10).reverse();
+  if(!st.length){ list.innerHTML='<p class="muted">Ancora nessun allenamento. Inizia dalla Home!</p>'; }
+  st.forEach(function(r){
+    var d=DISCIPLINE.find(function(x){ return x.id===r.d; });
+    var row=el("div","hist-row");
+    row.innerHTML='<span>'+(d? d.icon+" "+d.nome : r.d)+'</span><span>'+r.punti+(r.totale?" / "+r.totale:"")+(r.livello?" · liv. "+r.livello:"")+'</span><span class="d">'+fmtData(r.data)+'</span>';
+    list.appendChild(row);
+  });
+}
+$("pro-clear").addEventListener("click", function(){
+  if(!confirm("Cancellare tutta la cronologia dei progressi?")) return;
+  try{ localStorage.removeItem(LS_STORICO); }catch(e){}
+  renderProgressi(); renderHome();
+});
+
+/* ================= INFO ================= */
+document.querySelectorAll(".info-tab").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".info-tab").forEach(function(x){ x.classList.remove("sel"); });
+    b.classList.add("sel");
+    ["palazzo","sistema","pao"].forEach(function(t){
+      $("info-"+t).classList.toggle("hidden", t!==b.getAttribute("data-tab"));
+    });
+  });
+});
+function renderConversione(){
+  if(!CONVERSIONE || !CONVERSIONE.table) return;
+  var t=$("conv-table");
+  var html="<tr><th>Cifra</th><th>Suoni</th></tr>";
+  CONVERSIONE.table.forEach(function(r){
+    html+="<tr><td>"+r.n+"</td><td>"+r.sounds.join(", ")+(r.note?" ("+r.note+")":"")+"</td></tr>";
+  });
+  t.innerHTML=html;
+  var ex=$("conv-example");
+  var e44=SCHEDARIO_DEFAULT.entries.find(function(e){ return e.n==="44"; });
+  var e79=SCHEDARIO_DEFAULT.entries.find(function(e){ return e.n==="79"; });
+  ex.innerHTML='<p>44 = <b>'+(e44?e44.w:"Aurora")+'</b> (R-R) &nbsp;·&nbsp; 79 = <b>'+(e79?e79.w:"Cubo")+'</b> (C dura-B)</p>';
+  $("conv-note").textContent=CONVERSIONE.note||"";
+}
+
+/* ================= AVVIO ================= */
+bindPills("num-times","num-time");
+bindPills("imm-times","imm-time");
+bindPills("car-times","car-time");
+bindPills("par-times","par-time");
+bindPills("nom-times","nom-time");
+renderConversione();
+renderHome();
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
